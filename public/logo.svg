@@ -1,50 +1,124 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="100%" height="100%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1f2430"/>
-      <stop offset="100%" stop-color="#0f111a"/>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#232733"/>
+      <stop offset="50%" stop-color="#14161f"/>
+      <stop offset="100%" stop-color="#0a0c12"/>
     </linearGradient>
-    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0a84ff"/>
-      <stop offset="100%" stop-color="#0066cc"/>
+
+    <!-- Glass Rim & Border Gradient -->
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18"/>
     </linearGradient>
-    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ff375f"/>
-      <stop offset="100%" stop-color="#d92448"/>
-    </linearGradient>
-    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#30d158"/>
-      <stop offset="100%" stop-color="#24a643"/>
-    </linearGradient>
-    <linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffd60a"/>
-      <stop offset="100%" stop-color="#e6be00"/>
-    </linearGradient>
-    <linearGradient id="g5" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#bf5af2"/>
-      <stop offset="100%" stop-color="#9938cb"/>
-    </linearGradient>
+
+    <!-- Treemap Tile Gradients (Cushion lighting style) -->
+    <!-- Tile 1: TypeScript Blue -->
+    <radialGradient id="tsBlue" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#64a5ff"/>
+      <stop offset="60%" stop-color="#3178c6"/>
+      <stop offset="100%" stop-color="#1a4a85"/>
+    </radialGradient>
+
+    <!-- Tile 2: Rust Coral / Orange -->
+    <radialGradient id="rustCoral" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#f8bfa2"/>
+      <stop offset="60%" stop-color="#dea584"/>
+      <stop offset="100%" stop-color="#9e5d38"/>
+    </radialGradient>
+
+    <!-- Tile 3: Shell Emerald -->
+    <radialGradient id="shellGreen" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#aff77c"/>
+      <stop offset="60%" stop-color="#89e051"/>
+      <stop offset="100%" stop-color="#46871a"/>
+    </radialGradient>
+
+    <!-- Tile 4: C++ Rose -->
+    <radialGradient id="cppRose" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ff7da7"/>
+      <stop offset="60%" stop-color="#f34b7d"/>
+      <stop offset="100%" stop-color="#9c1c43"/>
+    </radialGradient>
+
+    <!-- Tile 5: Python Gold -->
+    <radialGradient id="pyGold" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffd966"/>
+      <stop offset="60%" stop-color="#f1e05a"/>
+      <stop offset="100%" stop-color="#a8951a"/>
+    </radialGradient>
+
+    <!-- Tile 6: Purple / Assets -->
+    <radialGradient id="purpleTile" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#d4aaff"/>
+      <stop offset="60%" stop-color="#a371f7"/>
+      <stop offset="100%" stop-color="#612ac9"/>
+    </radialGradient>
+
+    <!-- Glow Filter for Git overlay -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="16" stdDeviation="24" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
   </defs>
-  
-  <!-- Outer squircle -->
-  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bg)" stroke="#3a3e4b" stroke-width="2"/>
-  
-  <!-- Treemap Grid Layout -->
-  <!-- Block 1: Large left -->
-  <rect x="18" y="18" width="52" height="56" rx="8" fill="url(#g1)" opacity="0.9"/>
-  <!-- Block 2: Bottom left -->
-  <rect x="18" y="78" width="52" height="32" rx="8" fill="url(#g3)" opacity="0.9"/>
-  <!-- Block 3: Top right -->
-  <rect x="74" y="18" width="36" height="38" rx="8" fill="url(#g2)" opacity="0.9"/>
-  <!-- Block 4: Mid right -->
-  <rect x="74" y="60" width="36" height="24" rx="6" fill="url(#g4)" opacity="0.9"/>
-  <!-- Block 5: Bottom right -->
-  <rect x="74" y="88" width="36" height="22" rx="6" fill="url(#g5)" opacity="0.9"/>
-  
-  <!-- Git Commit / Node overlay -->
-  <circle cx="44" cy="46" r="7" fill="#ffffff" opacity="0.95"/>
-  <circle cx="44" cy="94" r="5" fill="#ffffff" opacity="0.95"/>
-  <path d="M 44 53 L 44 89" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
-  <path d="M 44 53 C 44 70, 92 65, 92 72" stroke="#ffffff" stroke-width="2.5" fill="none" opacity="0.7"/>
-  <circle cx="92" cy="72" r="4.5" fill="#ffffff" opacity="0.95"/>
+
+  <!-- Squircle Base with drop shadow -->
+  <rect x="36" y="36" width="440" height="440" rx="100" fill="url(#bgGrad)" filter="url(#shadow)" stroke="url(#rimGrad)" stroke-width="3"/>
+
+  <!-- Subtle Top Glare -->
+  <path d="M 40 140 C 40 80, 80 40, 140 40 L 372 40 C 432 40, 472 80, 472 140 C 472 180, 40 220, 40 140 Z" fill="#ffffff" opacity="0.04"/>
+
+  <!-- Treemap Inner Container Group -->
+  <g transform="translate(68, 68)">
+    <!-- Treemap Grid (376 x 376 area) -->
+    <!-- Block 1: Main large left block (TypeScript / C) -->
+    <rect x="0" y="0" width="220" height="236" rx="16" fill="url(#tsBlue)" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+    <rect x="8" y="8" width="204" height="60" rx="10" fill="#ffffff" opacity="0.07"/>
+
+    <!-- Block 2: Bottom left block (Shell / Emerald) -->
+    <rect x="0" y="248" width="220" height="128" rx="16" fill="url(#shellGreen)" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+
+    <!-- Block 3: Top right block (C++ Rose) -->
+    <rect x="232" y="0" width="144" height="140" rx="16" fill="url(#cppRose)" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+
+    <!-- Block 4: Mid right block (Python / Yellow) -->
+    <rect x="232" y="152" width="144" height="106" rx="14" fill="url(#pyGold)" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+
+    <!-- Block 5: Bottom right sub-block 1 (Rust Coral) -->
+    <rect x="232" y="270" width="70" height="106" rx="12" fill="url(#rustCoral)" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+
+    <!-- Block 6: Bottom right sub-block 2 (Purple) -->
+    <rect x="306" y="270" width="70" height="106" rx="12" fill="url(#purpleTile)" stroke="#ffffff" stroke-opacity="0.25" stroke-width="1.5"/>
+
+    <!-- Git Branch & Commit Overlay -->
+    <!-- Git Branch Line Shadow -->
+    <path d="M 80 80 L 80 300 M 80 180 C 80 230, 260 210, 260 270" fill="none" stroke="#000000" stroke-width="16" stroke-linecap="round" opacity="0.45"/>
+
+    <!-- Git Branch Main Glow Lines -->
+    <path d="M 80 80 L 80 300" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+    <path d="M 80 180 C 80 225, 260 205, 260 270" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+
+    <!-- Commit Nodes (circles with inner colored centers) -->
+    <!-- Commit 1: Main branch top -->
+    <circle cx="80" cy="80" r="18" fill="#ffffff" filter="url(#glow)"/>
+    <circle cx="80" cy="80" r="10" fill="#3178c6"/>
+
+    <!-- Commit 2: Main branch fork point -->
+    <circle cx="80" cy="180" r="18" fill="#ffffff" filter="url(#glow)"/>
+    <circle cx="80" cy="180" r="10" fill="#3178c6"/>
+
+    <!-- Commit 3: Main branch bottom -->
+    <circle cx="80" cy="300" r="18" fill="#ffffff" filter="url(#glow)"/>
+    <circle cx="80" cy="300" r="10" fill="#89e051"/>
+
+    <!-- Commit 4: Feature branch merge/target -->
+    <circle cx="260" cy="270" r="18" fill="#ffffff" filter="url(#glow)"/>
+    <circle cx="260" cy="270" r="10" fill="#dea584"/>
+  </g>
 </svg>

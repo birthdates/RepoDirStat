@@ -1,5 +1,7 @@
 {
   "name": "repodirstat",
+  "displayName": "RepoDirStat",
+  "description": "RepoDirStat - WinDirStat/MacDirStat for Git Repositories",
   "private": true,
   "version": "0.1.0",
   "type": "module",

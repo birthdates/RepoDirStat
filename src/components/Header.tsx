@@ -1,5 +1,5 @@
 import React from 'react';
-import { FolderGit2, RefreshCw, FolderOpen, Search, ArrowUpDown, Code2, HardDrive } from 'lucide-react';
+import { RefreshCw, FolderOpen, Search, ArrowUpDown, Code2, HardDrive } from 'lucide-react';
 import { MetricMode, SortField } from '../types';
 
 interface HeaderProps {
@@ -34,9 +34,11 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Left: Branding & Repo Info */}
       <div className="flex items-center space-x-3 min-w-0">
         <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0a84ff] to-[#5e5ce6] flex items-center justify-center shadow-md">
-            <FolderGit2 className="w-4 h-4 text-white" />
-          </div>
+          <img
+            src="/logo.svg"
+            alt="RepoDirStat Logo"
+            className="w-8 h-8 rounded-lg shadow-md shrink-0 hover:scale-105 transition-transform"
+          />
           <div>
             <div className="flex items-center space-x-2">
               <span className="font-semibold text-sm tracking-tight text-white">RepoDirStat</span>
