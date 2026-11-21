@@ -25,12 +25,7 @@
       "csp": null
     }
   },
-  "plugins": {
-    "dialog": {},
-    "shell": {
-      "open": true
-    }
-  },
+  "plugins": {},
   "bundle": {
     "active": true,
     "targets": "all",
