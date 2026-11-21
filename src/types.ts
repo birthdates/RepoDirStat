@@ -7,6 +7,7 @@ export interface FileNode {
   name: string;
   path: string; // Relative path from repository root
   is_dir: boolean;
+  is_code: boolean;
   loc: number;
   size: number;
   language?: string | null;

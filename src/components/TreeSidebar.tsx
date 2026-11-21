@@ -95,7 +95,7 @@ export const TreeSidebar: React.FC<TreeSidebarProps> = ({
   // Check if directory contains code files
   const hasCodeDescendant = (n: FileNode): boolean => {
     if (!n.is_dir) {
-      return n.category === 'Code' && n.loc > 0;
+      return n.is_code && n.category === 'Code' && n.loc > 0;
     }
     return n.loc > 0 || n.children.some(hasCodeDescendant);
   };
@@ -121,7 +121,7 @@ export const TreeSidebar: React.FC<TreeSidebarProps> = ({
     const isExpanded = expandedPaths.has(node.path);
     const isSelected = selectedNode?.path === node.path;
     const hasChildren = node.children && node.children.length > 0;
-    const isNonCode = !node.is_dir && (node.category !== 'Code' || node.loc === 0);
+    const isNonCode = !node.is_dir && (!node.is_code || node.category !== 'Code' || node.loc === 0);
 
     // If hiding non-code files
     if (hideNonCode) {
