@@ -100,27 +100,45 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
             color: "#701516",
             is_code: true,
         },
+        "earthfile" => return LanguageMeta {
+            name: "Earthly",
+            category: "Code",
+            color: "#2ea44f",
+            is_code: true,
+        },
+        "procfile" => return LanguageMeta {
+            name: "Procfile",
+            category: "Config",
+            color: "#6b4fbb",
+            is_code: false,
+        },
+        "brewfile" => return LanguageMeta {
+            name: "Homebrew",
+            category: "Config",
+            color: "#f1ad23",
+            is_code: false,
+        },
         "cargo.lock" | "package-lock.json" | "yarn.lock" | "pnpm-lock.yaml" | "gemfile.lock"
-        | "composer.lock" | "bun.lockb" | "flake.lock" | "pipfile.lock" => return LanguageMeta {
+        | "composer.lock" | "bun.lockb" | "flake.lock" | "pipfile.lock" | "mix.lock" | "rebar.lock" => return LanguageMeta {
             name: "Lockfile",
             category: "Other",
             color: "#6e7681",
             is_code: false,
         },
-        ".gitignore" | ".gitattributes" | ".gitmodules" | ".gitkeep" => return LanguageMeta {
+        ".gitignore" | ".gitattributes" | ".gitmodules" | ".gitkeep" | ".gitconfig" => return LanguageMeta {
             name: "Git",
             category: "Other",
             color: "#f05032",
             is_code: false,
         },
-        ".editorconfig" | ".prettierrc" | ".eslintrc" | ".babelrc" | ".npmrc" => return LanguageMeta {
+        ".editorconfig" | ".prettierrc" | ".eslintrc" | ".babelrc" | ".npmrc" | ".nvmrc" => return LanguageMeta {
             name: "Config",
             category: "Config",
             color: "#d1d5db",
             is_code: false,
         },
-        "license" | "license.md" | "license.txt" | "copying" => return LanguageMeta {
-            name: "License",
+        "license" | "license.md" | "license.txt" | "copying" | "codeowners" | "authors" | "contributors" => return LanguageMeta {
+            name: "Documentation",
             category: "Docs",
             color: "#6a737d",
             is_code: false,
@@ -220,7 +238,7 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
             is_code: true,
         },
         // Pascal / Delphi
-        "pas" | "pp" | "dpr" => LanguageMeta {
+        "pas" | "dpr" => LanguageMeta {
             name: "Pascal",
             category: "Code",
             color: "#E3F171",
@@ -636,6 +654,454 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
             is_code: true,
         },
 
+        // --- MODERN & EMERGING LANGUAGES ---
+        "mojo" => LanguageMeta {
+            name: "Mojo",
+            category: "Code",
+            color: "#ff4b00",
+            is_code: true,
+        },
+        "gleam" => LanguageMeta {
+            name: "Gleam",
+            category: "Code",
+            color: "#ffaff3",
+            is_code: true,
+        },
+        "ha" => LanguageMeta {
+            name: "Hare",
+            category: "Code",
+            color: "#880e4f",
+            is_code: true,
+        },
+        "roc" => LanguageMeta {
+            name: "Roc",
+            category: "Code",
+            color: "#7c3aed",
+            is_code: true,
+        },
+        "koka" => LanguageMeta {
+            name: "Koka",
+            category: "Code",
+            color: "#2563eb",
+            is_code: true,
+        },
+        "gr" => LanguageMeta {
+            name: "Grain",
+            category: "Code",
+            color: "#eab308",
+            is_code: true,
+        },
+        "u" => LanguageMeta {
+            name: "Unison",
+            category: "Code",
+            color: "#2dd4bf",
+            is_code: true,
+        },
+        "tl" => LanguageMeta {
+            name: "Teal",
+            category: "Code",
+            color: "#0284c7",
+            is_code: true,
+        },
+        "janet" => LanguageMeta {
+            name: "Janet",
+            category: "Code",
+            color: "#9333ea",
+            is_code: true,
+        },
+        "fnl" => LanguageMeta {
+            name: "Fennel",
+            category: "Code",
+            color: "#fff3d7",
+            is_code: true,
+        },
+        "hy" => LanguageMeta {
+            name: "Hy",
+            category: "Code",
+            color: "#7790b2",
+            is_code: true,
+        },
+        "carp" => LanguageMeta {
+            name: "Carp",
+            category: "Code",
+            color: "#9a3412",
+            is_code: true,
+        },
+
+        // --- TEMPLATES & WEB ENGINES ---
+        "njk" | "nunjucks" => LanguageMeta {
+            name: "Nunjucks",
+            category: "Code",
+            color: "#3d5c5c",
+            is_code: true,
+        },
+        "j2" | "jinja" | "jinja2" => LanguageMeta {
+            name: "Jinja",
+            category: "Code",
+            color: "#b41717",
+            is_code: true,
+        },
+        "hbs" | "handlebars" => LanguageMeta {
+            name: "Handlebars",
+            category: "Code",
+            color: "#f7931e",
+            is_code: true,
+        },
+        "mustache" => LanguageMeta {
+            name: "Mustache",
+            category: "Code",
+            color: "#724b14",
+            is_code: true,
+        },
+        "ejs" => LanguageMeta {
+            name: "EJS",
+            category: "Code",
+            color: "#a91e50",
+            is_code: true,
+        },
+        "pug" | "jade" => LanguageMeta {
+            name: "Pug",
+            category: "Code",
+            color: "#a86454",
+            is_code: true,
+        },
+        "haml" => LanguageMeta {
+            name: "Haml",
+            category: "Code",
+            color: "#ece2a9",
+            is_code: true,
+        },
+        "slim" => LanguageMeta {
+            name: "Slim",
+            category: "Code",
+            color: "#2b2b2b",
+            is_code: true,
+        },
+        "twig" => LanguageMeta {
+            name: "Twig",
+            category: "Code",
+            color: "#c1d026",
+            is_code: true,
+        },
+        "liquid" => LanguageMeta {
+            name: "Liquid",
+            category: "Code",
+            color: "#67b8de",
+            is_code: true,
+        },
+        "marko" => LanguageMeta {
+            name: "Marko",
+            category: "Code",
+            color: "#ff6600",
+            is_code: true,
+        },
+
+        // --- INFRASTRUCTURE & DEVOPS AS CODE ---
+        "tf" | "tfvars" | "hcl" => LanguageMeta {
+            name: "HCL / Terraform",
+            category: "Code",
+            color: "#844FBA",
+            is_code: true,
+        },
+        "bicep" => LanguageMeta {
+            name: "Bicep",
+            category: "Code",
+            color: "#519aba",
+            is_code: true,
+        },
+        "nix" => LanguageMeta {
+            name: "Nix",
+            category: "Code",
+            color: "#7e7eff",
+            is_code: true,
+        },
+        "jsonnet" | "libjsonnet" => LanguageMeta {
+            name: "Jsonnet",
+            category: "Code",
+            color: "#0064b0",
+            is_code: true,
+        },
+        "dhall" => LanguageMeta {
+            name: "Dhall",
+            category: "Code",
+            color: "#b5bbbf",
+            is_code: true,
+        },
+        "cue" => LanguageMeta {
+            name: "CUE",
+            category: "Code",
+            color: "#588b99",
+            is_code: true,
+        },
+        "rego" => LanguageMeta {
+            name: "Rego",
+            category: "Code",
+            color: "#7D9AB2",
+            is_code: true,
+        },
+        "pp" => LanguageMeta {
+            name: "Puppet",
+            category: "Code",
+            color: "#302B6D",
+            is_code: true,
+        },
+
+        // --- SCIENTIFIC & PROOF ASSISTANTS ---
+        "octave" => LanguageMeta {
+            name: "GNU Octave",
+            category: "Code",
+            color: "#e16737",
+            is_code: true,
+        },
+        "sci" | "sce" => LanguageMeta {
+            name: "Scilab",
+            category: "Code",
+            color: "#ca0f21",
+            is_code: true,
+        },
+        "do" | "ado" => LanguageMeta {
+            name: "Stata",
+            category: "Code",
+            color: "#1a476f",
+            is_code: true,
+        },
+        "sas" => LanguageMeta {
+            name: "SAS",
+            category: "Code",
+            color: "#B34936",
+            is_code: true,
+        },
+        "nb" | "wl" | "wls" => LanguageMeta {
+            name: "Wolfram",
+            category: "Code",
+            color: "#dd1100",
+            is_code: true,
+        },
+        "coq" => LanguageMeta {
+            name: "Coq",
+            category: "Code",
+            color: "#d0b68c",
+            is_code: true,
+        },
+        "agda" => LanguageMeta {
+            name: "Agda",
+            category: "Code",
+            color: "#315665",
+            is_code: true,
+        },
+        "lean" => LanguageMeta {
+            name: "Lean",
+            category: "Code",
+            color: "#4a5568",
+            is_code: true,
+        },
+        "idr" | "lidr" => LanguageMeta {
+            name: "Idris",
+            category: "Code",
+            color: "#b30000",
+            is_code: true,
+        },
+
+        // --- CLASSIC & ENTERPRISE ---
+        "cbl" | "cob" | "cpy" => LanguageMeta {
+            name: "COBOL",
+            category: "Code",
+            color: "#005ca5",
+            is_code: true,
+        },
+        "rpg" | "rpgle" => LanguageMeta {
+            name: "RPG",
+            category: "Code",
+            color: "#2b2b2b",
+            is_code: true,
+        },
+        "pli" | "pl1" => LanguageMeta {
+            name: "PL/I",
+            category: "Code",
+            color: "#3b82f6",
+            is_code: true,
+        },
+        "abap" => LanguageMeta {
+            name: "ABAP",
+            category: "Code",
+            color: "#E8274B",
+            is_code: true,
+        },
+        "prg" => LanguageMeta {
+            name: "FoxPro",
+            category: "Code",
+            color: "#c22d40",
+            is_code: true,
+        },
+        "st" => LanguageMeta {
+            name: "Smalltalk",
+            category: "Code",
+            color: "#596706",
+            is_code: true,
+        },
+        "as" => LanguageMeta {
+            name: "ActionScript",
+            category: "Code",
+            color: "#882B0F",
+            is_code: true,
+        },
+        "cfm" | "cfc" => LanguageMeta {
+            name: "ColdFusion",
+            category: "Code",
+            color: "#ed2cd0",
+            is_code: true,
+        },
+        "awk" => LanguageMeta {
+            name: "AWK",
+            category: "Code",
+            color: "#cc3300",
+            is_code: true,
+        },
+        "sed" => LanguageMeta {
+            name: "Sed",
+            category: "Code",
+            color: "#64b5f6",
+            is_code: true,
+        },
+        "forth" | "fth" | "4th" => LanguageMeta {
+            name: "Forth",
+            category: "Code",
+            color: "#341708",
+            is_code: true,
+        },
+        "factor" => LanguageMeta {
+            name: "Factor",
+            category: "Code",
+            color: "#636746",
+            is_code: true,
+        },
+        "pike" => LanguageMeta {
+            name: "Pike",
+            category: "Code",
+            color: "#005390",
+            is_code: true,
+        },
+
+        // --- QUERY & GRAPH ---
+        "cyp" | "cypher" => LanguageMeta {
+            name: "Cypher",
+            category: "Code",
+            color: "#34c759",
+            is_code: true,
+        },
+        "rq" | "sparql" => LanguageMeta {
+            name: "SPARQL",
+            category: "Code",
+            color: "#0c479d",
+            is_code: true,
+        },
+        "kql" => LanguageMeta {
+            name: "Kusto KQL",
+            category: "Code",
+            color: "#0078d4",
+            is_code: true,
+        },
+        "jq" => LanguageMeta {
+            name: "jq",
+            category: "Code",
+            color: "#c7254e",
+            is_code: true,
+        },
+        "xqy" | "xquery" => LanguageMeta {
+            name: "XQuery",
+            category: "Code",
+            color: "#5232e7",
+            is_code: true,
+        },
+        "xpath" => LanguageMeta {
+            name: "XPath",
+            category: "Code",
+            color: "#1255f0",
+            is_code: true,
+        },
+
+        // --- HARDWARE & EDA ---
+        "kicad_pcb" | "kicad_sch" => LanguageMeta {
+            name: "KiCad",
+            category: "Code",
+            color: "#2f80ed",
+            is_code: true,
+        },
+        "brd" | "sch" => LanguageMeta {
+            name: "EAGLE",
+            category: "Code",
+            color: "#cf222e",
+            is_code: true,
+        },
+        "sp" | "cir" => LanguageMeta {
+            name: "SPICE",
+            category: "Code",
+            color: "#800000",
+            is_code: true,
+        },
+        "scad" => LanguageMeta {
+            name: "OpenSCAD",
+            category: "Code",
+            color: "#f58220",
+            is_code: true,
+        },
+
+        // --- GAMES & GRAMMARS ---
+        "uc" => LanguageMeta {
+            name: "UnrealScript",
+            category: "Code",
+            color: "#a54f4f",
+            is_code: true,
+        },
+        "rpy" => LanguageMeta {
+            name: "Ren'Py",
+            category: "Code",
+            color: "#ff7f7f",
+            is_code: true,
+        },
+        "gml" => LanguageMeta {
+            name: "GameMaker",
+            category: "Code",
+            color: "#71b417",
+            is_code: true,
+        },
+        "ink" => LanguageMeta {
+            name: "Ink",
+            category: "Code",
+            color: "#b4009e",
+            is_code: true,
+        },
+        "g4" | "g" => LanguageMeta {
+            name: "ANTLR",
+            category: "Code",
+            color: "#9B4F96",
+            is_code: true,
+        },
+        "y" | "yacc" => LanguageMeta {
+            name: "Bison / Yacc",
+            category: "Code",
+            color: "#4B6A9B",
+            is_code: true,
+        },
+        "l" | "lex" => LanguageMeta {
+            name: "Flex / Lex",
+            category: "Code",
+            color: "#DB8E32",
+            is_code: true,
+        },
+        "ino" | "pde" => LanguageMeta {
+            name: "Arduino",
+            category: "Code",
+            color: "#bd79d1",
+            is_code: true,
+        },
+        "qml" => LanguageMeta {
+            name: "QML",
+            category: "Code",
+            color: "#44a51c",
+            is_code: true,
+        },
+
         // --- NON-CODE FILES (Config, Documentation, Assets, Binaries, etc.) ---
         // Config & Data Formats
         "json" | "json5" | "jsonc" | "geojson" => LanguageMeta {
@@ -678,6 +1144,24 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
             name: "Lockfile",
             category: "Other",
             color: "#6e7681",
+            is_code: false,
+        },
+        "pem" | "crt" | "key" | "cer" | "pfx" | "p12" | "pub" => LanguageMeta {
+            name: "Certificate / Key",
+            category: "Config",
+            color: "#eab308",
+            is_code: false,
+        },
+        "db" | "sqlite" | "sqlite3" | "mdb" | "accdb" => LanguageMeta {
+            name: "Database File",
+            category: "Assets",
+            color: "#0284c7",
+            is_code: false,
+        },
+        "ipynb" => LanguageMeta {
+            name: "Jupyter Notebook",
+            category: "Docs",
+            color: "#DA5B0B",
             is_code: false,
         },
 

@@ -35,6 +35,20 @@ export const LANGUAGE_COLORS: Record<string, string> = {
   Odin: '#60a5fa',
   Pascal: '#E3F171',
 
+  // Modern & Emerging
+  Mojo: '#ff4b00',
+  Gleam: '#ffaff3',
+  Hare: '#880e4f',
+  Roc: '#7c3aed',
+  Koka: '#2563eb',
+  Grain: '#eab308',
+  Unison: '#2dd4bf',
+  Teal: '#0284c7',
+  Janet: '#9333ea',
+  Fennel: '#fff3d7',
+  Hy: '#7790b2',
+  Carp: '#9a3412',
+
   // Web & UI
   TypeScript: '#3178c6',
   'TypeScript JSX': '#2b7489',
@@ -49,6 +63,29 @@ export const LANGUAGE_COLORS: Record<string, string> = {
   Vue: '#41b883',
   Svelte: '#ff3e00',
   Astro: '#ff5d01',
+
+  // Web Templates
+  Nunjucks: '#3d5c5c',
+  Jinja: '#b41717',
+  Handlebars: '#f7931e',
+  Mustache: '#724b14',
+  EJS: '#a91e50',
+  Pug: '#a86454',
+  Haml: '#ece2a9',
+  Slim: '#2b2b2b',
+  Twig: '#c1d026',
+  Liquid: '#67b8de',
+  Marko: '#ff6600',
+
+  // DevOps & IaC
+  'HCL / Terraform': '#844FBA',
+  Bicep: '#519aba',
+  Nix: '#7e7eff',
+  Jsonnet: '#0064b0',
+  Dhall: '#b5bbbf',
+  CUE: '#588b99',
+  Rego: '#7D9AB2',
+  Puppet: '#302B6D',
 
   // JVM & Managed
   Java: '#b07219',
@@ -77,6 +114,32 @@ export const LANGUAGE_COLORS: Record<string, string> = {
   Batch: '#C1F12E',
   AppleScript: '#101F1F',
 
+  // Scientific & Math
+  'GNU Octave': '#e16737',
+  Scilab: '#ca0f21',
+  Stata: '#1a476f',
+  SAS: '#B34936',
+  Wolfram: '#dd1100',
+  Coq: '#d0b68c',
+  Agda: '#315665',
+  Lean: '#4a5568',
+  Idris: '#b30000',
+
+  // Classic & Enterprise
+  COBOL: '#005ca5',
+  RPG: '#2b2b2b',
+  'PL/I': '#3b82f6',
+  ABAP: '#E8274B',
+  FoxPro: '#c22d40',
+  Smalltalk: '#596706',
+  ActionScript: '#882B0F',
+  ColdFusion: '#ed2cd0',
+  AWK: '#cc3300',
+  Sed: '#64b5f6',
+  Forth: '#341708',
+  Factor: '#636746',
+  Pike: '#005390',
+
   // Functional
   Elixir: '#6e4a7e',
   Erlang: '#B83998',
@@ -95,6 +158,12 @@ export const LANGUAGE_COLORS: Record<string, string> = {
   Prisma: '#0c344b',
   'Protocol Buffer': '#4f5d95',
   Thrift: '#6e7681',
+  Cypher: '#34c759',
+  SPARQL: '#0c479d',
+  'Kusto KQL': '#0078d4',
+  jq: '#c7254e',
+  XQuery: '#5232e7',
+  XPath: '#1255f0',
 
   // Smart Contracts & Hardware
   Solidity: '#AA6746',
@@ -102,6 +171,10 @@ export const LANGUAGE_COLORS: Record<string, string> = {
   Verilog: '#b2b7f8',
   SystemVerilog: '#DAE1C0',
   VHDL: '#adb2cb',
+  KiCad: '#2f80ed',
+  EAGLE: '#cf222e',
+  SPICE: '#800000',
+  OpenSCAD: '#f58220',
 
   // Shaders & Graphics
   GLSL: '#5686a5',
@@ -109,11 +182,23 @@ export const LANGUAGE_COLORS: Record<string, string> = {
   WGSL: '#0055ff',
   GDScript: '#355570',
   'WebAssembly Text': '#04133b',
+  UnrealScript: '#a54f4f',
+  "Ren'Py": '#ff7f7f',
+  GameMaker: '#71b417',
+  Ink: '#b4009e',
+
+  // Parsers & Arduino
+  ANTLR: '#9B4F96',
+  'Bison / Yacc': '#4B6A9B',
+  'Flex / Lex': '#DB8E32',
+  Arduino: '#bd79d1',
+  QML: '#44a51c',
 
   // Build & Config
   Makefile: '#427819',
   Dockerfile: '#384d54',
   CMake: '#DA3434',
+  Earthly: '#2ea44f',
   JSON: '#292929',
   YAML: '#cb171e',
   TOML: '#9c4221',
@@ -122,15 +207,19 @@ export const LANGUAGE_COLORS: Record<string, string> = {
   'Spreadsheet Data': '#237346',
   Lockfile: '#6e7681',
   Git: '#f05032',
+  'Certificate / Key': '#eab308',
+  'Database File': '#0284c7',
 
   // Documentation
   Markdown: '#083fa1',
+  'Jupyter Notebook': '#DA5B0B',
   AsciiDoc: '#73a0c5',
   reStructuredText: '#141414',
   TeX: '#3D6117',
   'Text / Log': '#6a737d',
   'PDF Document': '#b30b00',
   License: '#6a737d',
+  Documentation: '#6a737d',
 
   // Assets & Binaries
   Image: '#a371f7',
