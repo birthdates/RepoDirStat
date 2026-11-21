@@ -24,10 +24,43 @@ export const TreemapView: React.FC<TreemapViewProps> = ({
   const [hoveredRect, setHoveredRect] = useState<TreemapRect | null>(null);
   const [zoomNode, setZoomNode] = useState<FileNode>(root);
 
-  // Update zoomNode when root changes
+  // Helper to find the parent folder of a given file path
+  function findParentFolder(current: FileNode, targetPath: string): FileNode | null {
+    if (!targetPath || current.path === targetPath) return current;
+    for (const child of current.children) {
+      if (child.path === targetPath) {
+        return current;
+      }
+      if (child.is_dir && (targetPath.startsWith(child.path + '/') || child.path === '')) {
+        const found = findParentFolder(child, targetPath);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  // Synchronize middle visualization with highlighted folder/file
   useEffect(() => {
-    setZoomNode(root);
-  }, [root]);
+    if (!selectedNode || !selectedNode.path) {
+      setZoomNode(root);
+      return;
+    }
+
+    if (selectedNode.is_dir) {
+      // Whenever a folder is highlighted, change the middle visualization to that folder's contents!
+      setZoomNode(selectedNode);
+    } else {
+      // For files: ensure the file's parent folder is displayed in the treemap
+      const isInsideCurrentZoom =
+        zoomNode.path === '' ||
+        selectedNode.path.startsWith(zoomNode.path + '/');
+
+      if (!isInsideCurrentZoom) {
+        const parent = findParentFolder(root, selectedNode.path);
+        setZoomNode(parent || root);
+      }
+    }
+  }, [selectedNode, root]);
 
   // Resize observer
   useEffect(() => {
@@ -81,7 +114,7 @@ export const TreemapView: React.FC<TreemapViewProps> = ({
         {/* Breadcrumb Trail */}
         <div className="flex items-center space-x-1.5 overflow-x-auto text-[#a1a1aa] font-mono text-[11px] py-1">
           <button
-            onClick={() => setZoomNode(root)}
+            onClick={() => onSelectNode(root)}
             className="flex items-center hover:text-white transition-colors"
             title="Root"
           >
@@ -93,7 +126,7 @@ export const TreemapView: React.FC<TreemapViewProps> = ({
             <React.Fragment key={crumb.path || idx}>
               <ChevronRight className="w-3 h-3 text-[#52525b] shrink-0" />
               <button
-                onClick={() => setZoomNode(crumb)}
+                onClick={() => onSelectNode(crumb)}
                 className={`hover:text-white transition-colors truncate max-w-[140px] ${
                   idx === breadcrumbs.length - 2 ? 'text-white font-medium' : ''
                 }`}
@@ -112,11 +145,12 @@ export const TreemapView: React.FC<TreemapViewProps> = ({
           </span>
           {zoomNode.path && (
             <button
-              onClick={() => setZoomNode(root)}
-              className="p-1 hover:text-white rounded bg-[#27272a] hover:bg-[#34343a] text-xs transition-colors"
-              title="Reset Zoom"
+              onClick={() => onSelectNode(root)}
+              className="p-1 hover:text-white rounded bg-[#27272a] hover:bg-[#34343a] text-xs transition-colors flex items-center space-x-1 px-1.5"
+              title="Reset Zoom to Root (⌘0)"
             >
               <Maximize2 className="w-3 h-3 text-[#0a84ff]" />
+              <span className="text-[10px] text-[#a1a1aa]">Root</span>
             </button>
           )}
         </div>

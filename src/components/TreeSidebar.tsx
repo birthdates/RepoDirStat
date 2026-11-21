@@ -156,7 +156,12 @@ export const TreeSidebar: React.FC<TreeSidebarProps> = ({
     return (
       <div key={node.path || 'root'} className="select-none text-xs">
         <div
-          onClick={() => onSelectNode(node)}
+          onClick={() => {
+            onSelectNode(node);
+            if (node.is_dir && hasChildren && !isExpanded) {
+              setExpandedPaths((prev) => new Set([...prev, node.path]));
+            }
+          }}
           className={`flex items-center h-7 px-2 cursor-pointer transition-colors group ${
             isSelected
               ? 'bg-[#0a84ff] text-white font-medium'

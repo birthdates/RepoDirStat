@@ -93,7 +93,10 @@ export const App: React.FC = () => {
           const uHide = await listen('menu-toggle-hide-non-code', () => {
             setHideNonCode((prev) => !prev);
           });
-          unlistenFunctions = [uOpen, uRescan, uMode, uSort, uCopy, uHide];
+          const uResetZoom = await listen('menu-reset-zoom', () => {
+            setSelectedNode(scanResult.root);
+          });
+          unlistenFunctions = [uOpen, uRescan, uMode, uSort, uCopy, uHide, uResetZoom];
         } catch (err) {
           console.error('Menu event listener setup failed:', err);
         }
