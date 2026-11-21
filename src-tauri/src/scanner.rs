@@ -67,10 +67,10 @@ struct LanguageMeta {
 
 fn get_language_meta(filename: &str) -> LanguageMeta {
     let lower_name = filename.to_lowercase();
-    
+
     // Check exact filenames first
     match lower_name.as_str() {
-        "makefile" | "gnumakefile" => return LanguageMeta {
+        "makefile" | "gnumakefile" | "kbuild" | "rakefile" => return LanguageMeta {
             name: "Makefile",
             category: "Code",
             color: "#427819",
@@ -88,16 +88,41 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
             color: "#DA3434",
             is_code: true,
         },
-        "cargo.lock" | "package-lock.json" | "yarn.lock" | "pnpm-lock.yaml" | "gemfile.lock" | "composer.lock" => return LanguageMeta {
+        "jenkinsfile" => return LanguageMeta {
+            name: "Groovy",
+            category: "Code",
+            color: "#4298b8",
+            is_code: true,
+        },
+        "vagrantfile" | "gemfile" => return LanguageMeta {
+            name: "Ruby",
+            category: "Code",
+            color: "#701516",
+            is_code: true,
+        },
+        "cargo.lock" | "package-lock.json" | "yarn.lock" | "pnpm-lock.yaml" | "gemfile.lock"
+        | "composer.lock" | "bun.lockb" | "flake.lock" | "pipfile.lock" => return LanguageMeta {
             name: "Lockfile",
             category: "Other",
             color: "#6e7681",
             is_code: false,
         },
-        ".gitignore" | ".gitattributes" | ".gitmodules" => return LanguageMeta {
+        ".gitignore" | ".gitattributes" | ".gitmodules" | ".gitkeep" => return LanguageMeta {
             name: "Git",
             category: "Other",
             color: "#f05032",
+            is_code: false,
+        },
+        ".editorconfig" | ".prettierrc" | ".eslintrc" | ".babelrc" | ".npmrc" => return LanguageMeta {
+            name: "Config",
+            category: "Config",
+            color: "#d1d5db",
+            is_code: false,
+        },
+        "license" | "license.md" | "license.txt" | "copying" => return LanguageMeta {
+            name: "License",
+            category: "Docs",
+            color: "#6a737d",
             is_code: false,
         },
         _ => {}
@@ -110,24 +135,18 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
         .unwrap_or_default();
 
     match ext.as_str() {
-        // C & C++
-        "c" | "h" => LanguageMeta {
+        // C
+        "c" | "h" | "i" => LanguageMeta {
             name: "C",
             category: "Code",
             color: "#555555",
             is_code: true,
         },
-        "cpp" | "cxx" | "cc" | "hpp" | "hxx" | "hh" | "c++" | "h++" => LanguageMeta {
+        // C++
+        "cpp" | "cxx" | "cc" | "hpp" | "hxx" | "hh" | "c++" | "h++" | "inl" | "ipp" | "tpp" => LanguageMeta {
             name: "C++",
             category: "Code",
             color: "#f34b7d",
-            is_code: true,
-        },
-        // Assembly
-        "s" | "asm" => LanguageMeta {
-            name: "Assembly",
-            category: "Code",
-            color: "#6E4C13",
             is_code: true,
         },
         // Rust
@@ -137,8 +156,78 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
             color: "#dea584",
             is_code: true,
         },
+        // Zig
+        "zig" | "zon" => LanguageMeta {
+            name: "Zig",
+            category: "Code",
+            color: "#ec915c",
+            is_code: true,
+        },
+        // D
+        "d" | "di" => LanguageMeta {
+            name: "D",
+            category: "Code",
+            color: "#ba595e",
+            is_code: true,
+        },
+        // Nim
+        "nim" | "nims" | "nimble" => LanguageMeta {
+            name: "Nim",
+            category: "Code",
+            color: "#ffc200",
+            is_code: true,
+        },
+        // Go
+        "go" => LanguageMeta {
+            name: "Go",
+            category: "Code",
+            color: "#00ADD8",
+            is_code: true,
+        },
+        // Assembly
+        "s" | "asm" | "nasm" | "inc" => LanguageMeta {
+            name: "Assembly",
+            category: "Code",
+            color: "#6E4C13",
+            is_code: true,
+        },
+        // Fortran
+        "f" | "for" | "f90" | "f95" | "f03" | "f08" => LanguageMeta {
+            name: "Fortran",
+            category: "Code",
+            color: "#4d41b1",
+            is_code: true,
+        },
+        // Ada
+        "adb" | "ads" => LanguageMeta {
+            name: "Ada",
+            category: "Code",
+            color: "#02f88c",
+            is_code: true,
+        },
+        // V
+        "vsh" => LanguageMeta {
+            name: "V",
+            category: "Code",
+            color: "#4f87c4",
+            is_code: true,
+        },
+        // Odin
+        "odin" => LanguageMeta {
+            name: "Odin",
+            category: "Code",
+            color: "#60a5fa",
+            is_code: true,
+        },
+        // Pascal / Delphi
+        "pas" | "pp" | "dpr" => LanguageMeta {
+            name: "Pascal",
+            category: "Code",
+            color: "#E3F171",
+            is_code: true,
+        },
         // TypeScript
-        "ts" => LanguageMeta {
+        "ts" | "mts" | "cts" => LanguageMeta {
             name: "TypeScript",
             category: "Code",
             color: "#3178c6",
@@ -163,88 +252,7 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
             color: "#e39a2b",
             is_code: true,
         },
-        // Python
-        "py" | "pyw" | "pyi" => LanguageMeta {
-            name: "Python",
-            category: "Code",
-            color: "#3572A5",
-            is_code: true,
-        },
-        // Java
-        "java" => LanguageMeta {
-            name: "Java",
-            category: "Code",
-            color: "#b07219",
-            is_code: true,
-        },
-        // Kotlin
-        "kt" | "kts" => LanguageMeta {
-            name: "Kotlin",
-            category: "Code",
-            color: "#A97BFF",
-            is_code: true,
-        },
-        // Go
-        "go" => LanguageMeta {
-            name: "Go",
-            category: "Code",
-            color: "#00ADD8",
-            is_code: true,
-        },
-        // C#
-        "cs" => LanguageMeta {
-            name: "C#",
-            category: "Code",
-            color: "#178600",
-            is_code: true,
-        },
-        // Swift
-        "swift" => LanguageMeta {
-            name: "Swift",
-            category: "Code",
-            color: "#F05138",
-            is_code: true,
-        },
-        // Shell
-        "sh" | "bash" | "zsh" | "fish" => LanguageMeta {
-            name: "Shell",
-            category: "Code",
-            color: "#89e051",
-            is_code: true,
-        },
-        // Ruby
-        "rb" | "rake" | "gemspec" => LanguageMeta {
-            name: "Ruby",
-            category: "Code",
-            color: "#701516",
-            is_code: true,
-        },
-        // PHP
-        "php" | "phtml" => LanguageMeta {
-            name: "PHP",
-            category: "Code",
-            color: "#4F5D95",
-            is_code: true,
-        },
-        // Web markup & styling
-        "html" | "htm" => LanguageMeta {
-            name: "HTML",
-            category: "Code",
-            color: "#e34c26",
-            is_code: true,
-        },
-        "css" => LanguageMeta {
-            name: "CSS",
-            category: "Code",
-            color: "#563d7c",
-            is_code: true,
-        },
-        "scss" | "sass" => LanguageMeta {
-            name: "SCSS",
-            category: "Code",
-            color: "#c6538c",
-            is_code: true,
-        },
+        // Web Components & Frameworks
         "vue" => LanguageMeta {
             name: "Vue",
             category: "Code",
@@ -257,15 +265,380 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
             color: "#ff3e00",
             is_code: true,
         },
-        // Database
-        "sql" => LanguageMeta {
+        "astro" => LanguageMeta {
+            name: "Astro",
+            category: "Code",
+            color: "#ff5d01",
+            is_code: true,
+        },
+        // Web markup & styling
+        "html" | "htm" | "xhtml" => LanguageMeta {
+            name: "HTML",
+            category: "Code",
+            color: "#e34c26",
+            is_code: true,
+        },
+        "css" => LanguageMeta {
+            name: "CSS",
+            category: "Code",
+            color: "#563d7c",
+            is_code: true,
+        },
+        "scss" => LanguageMeta {
+            name: "SCSS",
+            category: "Code",
+            color: "#c6538c",
+            is_code: true,
+        },
+        "sass" => LanguageMeta {
+            name: "SASS",
+            category: "Code",
+            color: "#a53b70",
+            is_code: true,
+        },
+        "less" => LanguageMeta {
+            name: "Less",
+            category: "Code",
+            color: "#1d365d",
+            is_code: true,
+        },
+        "styl" => LanguageMeta {
+            name: "Stylus",
+            category: "Code",
+            color: "#ff6347",
+            is_code: true,
+        },
+        // Python
+        "py" | "pyw" | "pyi" | "pyx" => LanguageMeta {
+            name: "Python",
+            category: "Code",
+            color: "#3572A5",
+            is_code: true,
+        },
+        // Java
+        "java" | "jav" => LanguageMeta {
+            name: "Java",
+            category: "Code",
+            color: "#b07219",
+            is_code: true,
+        },
+        // Kotlin
+        "kt" | "kts" => LanguageMeta {
+            name: "Kotlin",
+            category: "Code",
+            color: "#A97BFF",
+            is_code: true,
+        },
+        // Scala
+        "scala" | "sc" => LanguageMeta {
+            name: "Scala",
+            category: "Code",
+            color: "#c22d40",
+            is_code: true,
+        },
+        // Groovy
+        "groovy" | "gvy" | "gradle" => LanguageMeta {
+            name: "Groovy",
+            category: "Code",
+            color: "#4298b8",
+            is_code: true,
+        },
+        // C#
+        "cs" | "csx" => LanguageMeta {
+            name: "C#",
+            category: "Code",
+            color: "#178600",
+            is_code: true,
+        },
+        // F#
+        "fs" | "fsi" | "fsx" => LanguageMeta {
+            name: "F#",
+            category: "Code",
+            color: "#b845fc",
+            is_code: true,
+        },
+        // Visual Basic
+        "vb" | "vbs" => LanguageMeta {
+            name: "Visual Basic",
+            category: "Code",
+            color: "#945db7",
+            is_code: true,
+        },
+        // Swift
+        "swift" => LanguageMeta {
+            name: "Swift",
+            category: "Code",
+            color: "#F05138",
+            is_code: true,
+        },
+        // Objective-C & Objective-C++
+        "m" => LanguageMeta {
+            name: "Objective-C",
+            category: "Code",
+            color: "#438eff",
+            is_code: true,
+        },
+        "mm" => LanguageMeta {
+            name: "Objective-C++",
+            category: "Code",
+            color: "#6866fb",
+            is_code: true,
+        },
+        // Dart
+        "dart" => LanguageMeta {
+            name: "Dart",
+            category: "Code",
+            color: "#00B4AB",
+            is_code: true,
+        },
+        // Ruby
+        "rb" | "rbw" | "rake" | "gemspec" | "ru" => LanguageMeta {
+            name: "Ruby",
+            category: "Code",
+            color: "#701516",
+            is_code: true,
+        },
+        // Crystal
+        "cr" => LanguageMeta {
+            name: "Crystal",
+            category: "Code",
+            color: "#000100",
+            is_code: true,
+        },
+        // PHP
+        "php" | "phtml" | "php3" | "php4" | "php5" | "phps" => LanguageMeta {
+            name: "PHP",
+            category: "Code",
+            color: "#4F5D95",
+            is_code: true,
+        },
+        // Perl
+        "pl" | "pm" | "t" => LanguageMeta {
+            name: "Perl",
+            category: "Code",
+            color: "#0298c3",
+            is_code: true,
+        },
+        // Lua
+        "lua" => LanguageMeta {
+            name: "Lua",
+            category: "Code",
+            color: "#000080",
+            is_code: true,
+        },
+        "luau" => LanguageMeta {
+            name: "Luau",
+            category: "Code",
+            color: "#00A2FF",
+            is_code: true,
+        },
+        // R
+        "r" | "rmd" => LanguageMeta {
+            name: "R",
+            category: "Code",
+            color: "#198CE7",
+            is_code: true,
+        },
+        // Julia
+        "jl" => LanguageMeta {
+            name: "Julia",
+            category: "Code",
+            color: "#a270ba",
+            is_code: true,
+        },
+        // Shell
+        "sh" | "bash" | "zsh" | "fish" | "ksh" | "csh" | "tcsh" => LanguageMeta {
+            name: "Shell",
+            category: "Code",
+            color: "#89e051",
+            is_code: true,
+        },
+        // PowerShell
+        "ps1" | "psm1" | "psd1" => LanguageMeta {
+            name: "PowerShell",
+            category: "Code",
+            color: "#012456",
+            is_code: true,
+        },
+        // Batch
+        "bat" | "cmd" => LanguageMeta {
+            name: "Batch",
+            category: "Code",
+            color: "#C1F12E",
+            is_code: true,
+        },
+        // AppleScript
+        "applescript" | "scpt" => LanguageMeta {
+            name: "AppleScript",
+            category: "Code",
+            color: "#101F1F",
+            is_code: true,
+        },
+        // Elixir & Erlang
+        "ex" | "exs" => LanguageMeta {
+            name: "Elixir",
+            category: "Code",
+            color: "#6e4a7e",
+            is_code: true,
+        },
+        "erl" | "hrl" => LanguageMeta {
+            name: "Erlang",
+            category: "Code",
+            color: "#B83998",
+            is_code: true,
+        },
+        // Clojure
+        "clj" | "cljs" | "cljc" | "edn" => LanguageMeta {
+            name: "Clojure",
+            category: "Code",
+            color: "#db5855",
+            is_code: true,
+        },
+        // Haskell
+        "hs" | "lhs" => LanguageMeta {
+            name: "Haskell",
+            category: "Code",
+            color: "#5e5086",
+            is_code: true,
+        },
+        // Elm & PureScript
+        "elm" => LanguageMeta {
+            name: "Elm",
+            category: "Code",
+            color: "#60B5CC",
+            is_code: true,
+        },
+        "purs" => LanguageMeta {
+            name: "PureScript",
+            category: "Code",
+            color: "#1D222D",
+            is_code: true,
+        },
+        // OCaml & Reason
+        "ml" | "mli" | "re" | "rei" => LanguageMeta {
+            name: "OCaml",
+            category: "Code",
+            color: "#ef7a08",
+            is_code: true,
+        },
+        // Scheme & Lisp
+        "scm" | "ss" => LanguageMeta {
+            name: "Scheme",
+            category: "Code",
+            color: "#1e4aec",
+            is_code: true,
+        },
+        "rkt" => LanguageMeta {
+            name: "Racket",
+            category: "Code",
+            color: "#3c5caa",
+            is_code: true,
+        },
+        "lisp" | "lsp" | "cl" => LanguageMeta {
+            name: "Common Lisp",
+            category: "Code",
+            color: "#3fb68b",
+            is_code: true,
+        },
+        // Database & Query Languages
+        "sql" | "mysql" | "pgsql" | "cql" | "pls" => LanguageMeta {
             name: "SQL",
             category: "Code",
             color: "#e38c00",
             is_code: true,
         },
-        // Config & Data (treated as non-code)
-        "json" => LanguageMeta {
+        "graphql" | "gql" => LanguageMeta {
+            name: "GraphQL",
+            category: "Code",
+            color: "#e10098",
+            is_code: true,
+        },
+        "prisma" => LanguageMeta {
+            name: "Prisma",
+            category: "Code",
+            color: "#0c344b",
+            is_code: true,
+        },
+        "proto" => LanguageMeta {
+            name: "Protocol Buffer",
+            category: "Code",
+            color: "#4f5d95",
+            is_code: true,
+        },
+        "thrift" => LanguageMeta {
+            name: "Thrift",
+            category: "Code",
+            color: "#6e7681",
+            is_code: true,
+        },
+        // Smart Contracts
+        "sol" => LanguageMeta {
+            name: "Solidity",
+            category: "Code",
+            color: "#AA6746",
+            is_code: true,
+        },
+        "move" => LanguageMeta {
+            name: "Move",
+            category: "Code",
+            color: "#4a90e2",
+            is_code: true,
+        },
+        // Hardware & Verilog
+        "v" | "vh" => LanguageMeta {
+            name: "Verilog",
+            category: "Code",
+            color: "#b2b7f8",
+            is_code: true,
+        },
+        "sv" | "svh" => LanguageMeta {
+            name: "SystemVerilog",
+            category: "Code",
+            color: "#DAE1C0",
+            is_code: true,
+        },
+        "vhd" | "vhdl" => LanguageMeta {
+            name: "VHDL",
+            category: "Code",
+            color: "#adb2cb",
+            is_code: true,
+        },
+        // Shaders & Game Dev
+        "glsl" | "vert" | "frag" | "geom" | "comp" => LanguageMeta {
+            name: "GLSL",
+            category: "Code",
+            color: "#5686a5",
+            is_code: true,
+        },
+        "hlsl" | "hlsli" | "fx" => LanguageMeta {
+            name: "HLSL",
+            category: "Code",
+            color: "#aace60",
+            is_code: true,
+        },
+        "wgsl" => LanguageMeta {
+            name: "WGSL",
+            category: "Code",
+            color: "#0055ff",
+            is_code: true,
+        },
+        "gd" | "gdshader" => LanguageMeta {
+            name: "GDScript",
+            category: "Code",
+            color: "#355570",
+            is_code: true,
+        },
+        // WebAssembly Text
+        "wat" | "wast" => LanguageMeta {
+            name: "WebAssembly Text",
+            category: "Code",
+            color: "#04133b",
+            is_code: true,
+        },
+
+        // --- NON-CODE FILES (Config, Documentation, Assets, Binaries, etc.) ---
+        // Config & Data Formats
+        "json" | "json5" | "jsonc" | "geojson" => LanguageMeta {
             name: "JSON",
             category: "Config",
             color: "#292929",
@@ -283,62 +656,122 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
             color: "#9c4221",
             is_code: false,
         },
-        "xml" | "svg" => LanguageMeta {
+        "xml" | "xsd" | "xsl" | "plist" => LanguageMeta {
             name: "XML",
             category: "Config",
             color: "#0060ac",
             is_code: false,
         },
-        "lock" => LanguageMeta {
+        "ini" | "cfg" | "conf" | "properties" | "env" => LanguageMeta {
+            name: "Config",
+            category: "Config",
+            color: "#d1d5db",
+            is_code: false,
+        },
+        "csv" | "tsv" => LanguageMeta {
+            name: "Spreadsheet Data",
+            category: "Config",
+            color: "#237346",
+            is_code: false,
+        },
+        "lock" | "lockb" => LanguageMeta {
             name: "Lockfile",
             category: "Other",
             color: "#6e7681",
             is_code: false,
         },
-        // Documentation (treated as non-code)
-        "md" | "markdown" => LanguageMeta {
+
+        // Documentation
+        "md" | "markdown" | "mdown" | "mdx" => LanguageMeta {
             name: "Markdown",
             category: "Docs",
             color: "#083fa1",
             is_code: false,
         },
-        "txt" | "rst" | "adoc" => LanguageMeta {
-            name: "Documentation",
+        "adoc" | "asciidoc" => LanguageMeta {
+            name: "AsciiDoc",
+            category: "Docs",
+            color: "#73a0c5",
+            is_code: false,
+        },
+        "rst" => LanguageMeta {
+            name: "reStructuredText",
+            category: "Docs",
+            color: "#141414",
+            is_code: false,
+        },
+        "tex" | "sty" | "cls" | "bib" => LanguageMeta {
+            name: "TeX",
+            category: "Docs",
+            color: "#3D6117",
+            is_code: false,
+        },
+        "txt" | "text" | "log" | "rtf" => LanguageMeta {
+            name: "Text / Log",
             category: "Docs",
             color: "#6a737d",
             is_code: false,
         },
-        // Images & Assets
-        "png" | "jpg" | "jpeg" | "gif" | "webp" | "ico" | "icns" | "bmp" => LanguageMeta {
+        "pdf" => LanguageMeta {
+            name: "PDF Document",
+            category: "Docs",
+            color: "#b30b00",
+            is_code: false,
+        },
+
+        // Images & Visual Assets
+        "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp" | "tiff" | "tif" | "ico" | "icns" | "avif" | "heic" | "svg" => LanguageMeta {
             name: "Image",
             category: "Assets",
             color: "#a371f7",
             is_code: false,
         },
-        "mp4" | "mov" | "avi" | "webm" | "m4v" => LanguageMeta {
+        // Videos
+        "mp4" | "mov" | "avi" | "mkv" | "webm" | "flv" | "wmv" | "m4v" => LanguageMeta {
             name: "Video",
             category: "Assets",
             color: "#e5534b",
             is_code: false,
         },
-        "mp3" | "wav" | "flac" | "ogg" | "aac" => LanguageMeta {
+        // Audio
+        "mp3" | "wav" | "flac" | "ogg" | "m4a" | "aac" | "opus" | "mid" => LanguageMeta {
             name: "Audio",
             category: "Assets",
             color: "#d29922",
             is_code: false,
         },
-        "zip" | "tar" | "gz" | "bz2" | "xz" | "7z" | "rar" => LanguageMeta {
+        // Fonts
+        "ttf" | "otf" | "woff" | "woff2" | "eot" => LanguageMeta {
+            name: "Font",
+            category: "Assets",
+            color: "#e9967a",
+            is_code: false,
+        },
+        // 3D Models
+        "obj" | "fbx" | "gltf" | "glb" | "blend" | "stl" | "dae" => LanguageMeta {
+            name: "3D Model",
+            category: "Assets",
+            color: "#48d1cc",
+            is_code: false,
+        },
+
+        // Archives
+        "zip" | "tar" | "gz" | "tgz" | "bz2" | "tbz2" | "xz" | "txz" | "7z" | "rar" | "zst" | "lz4" | "iso" | "dmg" => LanguageMeta {
             name: "Archive",
             category: "Archives",
             color: "#57ab5a",
             is_code: false,
         },
-        "wasm" | "dylib" | "so" | "dll" | "bin" | "exe" => LanguageMeta {
+
+        // Binaries & Bytecode
+        "exe" | "dll" | "so" | "dylib" | "bin" | "hex" | "elf" | "wasm" | "o" | "a" | "lib" | "class" | "pyc" | "pyo" | "jar" | "war" => LanguageMeta {
             name: "Binary",
             category: "Binaries",
             color: "#768390",
             is_code: false,
         },
+
+        // Unrecognized / Other
         _ => LanguageMeta {
             name: "Other",
             category: "Other",
