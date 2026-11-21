@@ -81,6 +81,42 @@ export const App: React.FC = () => {
     }
   };
 
+  // Listen to native OS menu events (File -> Open Folder, Rescan, etc.)
+  useEffect(() => {
+    let unlistenFunctions: (() => void)[] = [];
+    async function setupMenuListeners() {
+      if (await isTauriEnvironment()) {
+        try {
+          const { listen } = await import('@tauri-apps/api/event');
+          const uOpen = await listen('menu-open-folder', () => {
+            handleOpenFolder();
+          });
+          const uRescan = await listen('menu-rescan', () => {
+            handleRescan();
+          });
+          const uMode = await listen<MetricMode>('menu-metric-mode', (e) => {
+            setMetricMode(e.payload);
+          });
+          const uSort = await listen<SortField>('menu-sort-field', (e) => {
+            setSortField(e.payload);
+          });
+          const uCopy = await listen('menu-copy-path', () => {
+            if (selectedNode?.path) {
+              navigator.clipboard.writeText(selectedNode.path);
+            }
+          });
+          unlistenFunctions = [uOpen, uRescan, uMode, uSort, uCopy];
+        } catch (err) {
+          console.error('Menu event listener setup failed:', err);
+        }
+      }
+    }
+    setupMenuListeners();
+    return () => {
+      unlistenFunctions.forEach((fn) => fn());
+    };
+  }, [selectedNode, scanResult.repo_path]);
+
   return (
     <div className="flex flex-col h-screen w-screen bg-[#161618] text-[#f5f5f7] overflow-hidden">
       {/* Top Header / Toolbar */}
