@@ -101,6 +101,9 @@ fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result<Men
     let reset_zoom = MenuItem::with_id(app, "reset_zoom", "Reset Treemap Zoom", true, Some("CmdOrCtrl+0"))?;
     view_menu.append(&reset_zoom)?;
     view_menu.append(&PredefinedMenuItem::separator(app)?)?;
+    let hide_non_code = MenuItem::with_id(app, "toggle_hide_non_code", "Toggle Hide Non-Code Files", true, Some("CmdOrCtrl+H"))?;
+    view_menu.append(&hide_non_code)?;
+    view_menu.append(&PredefinedMenuItem::separator(app)?)?;
     view_menu.append(&PredefinedMenuItem::fullscreen(app, None)?)?;
     menu.append(&view_menu)?;
 
@@ -152,6 +155,9 @@ pub fn run() {
                     }
                     "reset_zoom" => {
                         let _ = app_handle.emit("menu-reset-zoom", ());
+                    }
+                    "toggle_hide_non_code" => {
+                        let _ = app_handle.emit("menu-toggle-hide-non-code", ());
                     }
                     _ => {}
                 }

@@ -19,6 +19,7 @@ export const App: React.FC = () => {
   const [metricMode, setMetricMode] = useState<MetricMode>('loc');
   const [sortField, setSortField] = useState<SortField>('loc');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [hideNonCode, setHideNonCode] = useState<boolean>(false);
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>('Ready');
 
@@ -105,7 +106,10 @@ export const App: React.FC = () => {
               navigator.clipboard.writeText(selectedNode.path);
             }
           });
-          unlistenFunctions = [uOpen, uRescan, uMode, uSort, uCopy];
+          const uHide = await listen('menu-toggle-hide-non-code', () => {
+            setHideNonCode((prev) => !prev);
+          });
+          unlistenFunctions = [uOpen, uRescan, uMode, uSort, uCopy, uHide];
         } catch (err) {
           console.error('Menu event listener setup failed:', err);
         }
@@ -146,6 +150,8 @@ export const App: React.FC = () => {
           totalLoc={scanResult.total_loc}
           totalSize={scanResult.total_size}
           searchQuery={searchQuery}
+          hideNonCode={hideNonCode}
+          onToggleHideNonCode={() => setHideNonCode((prev) => !prev)}
         />
 
         {/* Center Pane: Squarified Treemap Visualization */}
