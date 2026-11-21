@@ -23,27 +23,11 @@ export const App: React.FC = () => {
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>('Ready');
 
-  // Initial startup: check if in Tauri and attempt scanning current repo
+  // Initial startup: do NOT auto-scan "." because in a bundled app,
+  // "." points to root "/" or "~", which triggers OS permission dialogs for every directory on the Mac.
+  // Instead, start ready with the instant sample data until the user selects a repository.
   useEffect(() => {
-    async function init() {
-      if (await isTauriEnvironment()) {
-        try {
-          setIsScanning(true);
-          setStatusMessage('Scanning current repository...');
-          // Scan current workspace directory
-          const result = await scanRepository('.', true);
-          setScanResult(result);
-          setSelectedNode(result.root);
-          setStatusMessage(`Scanned ${formatNumber(result.total_files)} files in ${result.scan_time_ms}ms`);
-        } catch (err) {
-          console.warn('Initial current dir scan failed, using sample:', err);
-          setStatusMessage('Loaded sample repository');
-        } finally {
-          setIsScanning(false);
-        }
-      }
-    }
-    init();
+    setStatusMessage('Ready — Click "Open Repo..." or press ⌘O to select a repository');
   }, []);
 
   const handleOpenFolder = async () => {

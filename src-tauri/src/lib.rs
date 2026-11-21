@@ -6,8 +6,13 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::Emitter;
 
 #[tauri::command]
-fn scan_repository(path: String, respect_gitignore: Option<bool>) -> Result<ScanResult, String> {
-    scan_git_repository(&path, respect_gitignore.unwrap_or(true))
+async fn scan_repository(path: String, respect_gitignore: Option<bool>) -> Result<ScanResult, String> {
+    let respect = respect_gitignore.unwrap_or(true);
+    tauri::async_runtime::spawn_blocking(move || {
+        scan_git_repository(&path, respect)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]

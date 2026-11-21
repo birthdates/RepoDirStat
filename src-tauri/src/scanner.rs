@@ -1323,6 +1323,18 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
         return Err(format!("Directory does not exist: {}", repo_path_str));
     }
 
+    // Safety guard: prevent scanning root filesystem or user home root directly
+    if let Ok(canonical) = root_path.canonicalize() {
+        if canonical == Path::new("/") {
+            return Err("Cannot scan the root filesystem '/'. Please select a specific repository folder.".to_string());
+        }
+        if let Ok(home) = std::env::var("HOME") {
+            if canonical == PathBuf::from(home) {
+                return Err("Cannot scan entire user home directory directly. Please select a specific repository folder inside.".to_string());
+            }
+        }
+    }
+
     let repo_name = root_path
         .file_name()
         .and_then(|n| n.to_str())
