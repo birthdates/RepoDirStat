@@ -2,6 +2,7 @@
   "name": "repodirstat",
   "displayName": "RepoDirStat",
   "description": "RepoDirStat - WinDirStat/MacDirStat for Git Repositories",
+  "license": "GPL-3.0-or-later",
   "private": true,
   "version": "0.1.0",
   "type": "module",
