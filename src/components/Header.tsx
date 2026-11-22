@@ -14,6 +14,7 @@ interface HeaderProps {
   onOpenFolder: () => void;
   onRescan: () => void;
   isScanning: boolean;
+  isSample?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -28,6 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenFolder,
   onRescan,
   isScanning,
+  isSample = false,
 }) => {
   return (
     <header className="h-14 bg-[#1b1b1e] border-b border-[#2d2d31] flex items-center justify-between px-4 select-none z-20 shrink-0">
@@ -45,6 +47,11 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="text-[10px] font-mono uppercase bg-[#2e2e34] text-[#a1a1aa] px-1.5 py-0.5 rounded border border-[#3f3f46]">
                 Git
               </span>
+              {isSample && (
+                <span className="text-[10px] font-mono uppercase bg-[#3b2a1a] text-[#f59e0b] px-1.5 py-0.5 rounded border border-[#78350f]">
+                  Demo
+                </span>
+              )}
             </div>
             <div className="text-xs text-[#8e8e93] truncate max-w-[260px]" title={repoPath}>
               {repoName || 'No repository selected'}
@@ -64,9 +71,13 @@ export const Header: React.FC<HeaderProps> = ({
 
         <button
           onClick={onRescan}
-          disabled={isScanning}
-          className="p-1.5 text-xs rounded-md bg-[#28282d] hover:bg-[#34343a] text-[#a1a1aa] hover:text-white border border-[#3d3d44] transition-colors"
-          title="Rescan current repository"
+          disabled={isScanning || isSample}
+          className={`p-1.5 text-xs rounded-md border transition-colors ${
+            isSample
+              ? 'bg-[#202025] text-[#52525b] border-[#2c2c34] cursor-not-allowed opacity-50'
+              : 'bg-[#28282d] hover:bg-[#34343a] text-[#a1a1aa] hover:text-white border-[#3d3d44]'
+          }`}
+          title={isSample ? 'Open a real repository to enable rescan' : 'Rescan current repository (⌘R)'}
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isScanning ? 'animate-spin text-[#0a84ff]' : ''}`} />
         </button>

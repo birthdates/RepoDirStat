@@ -16,6 +16,7 @@ import { CheckCircle2, Loader2, Sparkles } from 'lucide-react';
 export const App: React.FC = () => {
   const [scanResult, setScanResult] = useState<ScanResult>(SAMPLE_SCAN_RESULT);
   const [selectedNode, setSelectedNode] = useState<FileNode | null>(SAMPLE_SCAN_RESULT.root);
+  const [isSample, setIsSample] = useState<boolean>(true);
   const [metricMode, setMetricMode] = useState<MetricMode>('loc');
   const [sortField, setSortField] = useState<SortField>('loc');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -40,6 +41,7 @@ export const App: React.FC = () => {
       const result = await scanRepository(selectedPath, true);
       setScanResult(result);
       setSelectedNode(result.root);
+      setIsSample(false);
       setStatusMessage(`Scanned ${formatNumber(result.total_files)} files in ${result.scan_time_ms}ms`);
     } catch (err) {
       console.error('Scan failed:', err);
@@ -86,8 +88,11 @@ export const App: React.FC = () => {
             setSortField(e.payload);
           });
           const uCopy = await listen('menu-copy-path', () => {
-            if (selectedNode?.path) {
-              navigator.clipboard.writeText(selectedNode.path);
+            if (selectedNode) {
+              const cleanRepo = (scanResult.repo_path || '').replace(/\/+$/, '');
+              const cleanNode = (selectedNode.path || '').replace(/^\/+/, '');
+              const fullPath = cleanNode ? (cleanRepo ? `${cleanRepo}/${cleanNode}` : cleanNode) : cleanRepo;
+              navigator.clipboard.writeText(fullPath || '/');
             }
           });
           const uHide = await listen('menu-toggle-hide-non-code', () => {
@@ -123,6 +128,7 @@ export const App: React.FC = () => {
         onOpenFolder={handleOpenFolder}
         onRescan={handleRescan}
         isScanning={isScanning}
+        isSample={isSample}
       />
 
       {/* Main Workspace Body: 3-column split */}
@@ -157,6 +163,8 @@ export const App: React.FC = () => {
           categories={scanResult.categories}
           totalLoc={scanResult.total_loc}
           totalSize={scanResult.total_size}
+          repoPath={scanResult.repo_path}
+          isSample={isSample}
         />
       </div>
 

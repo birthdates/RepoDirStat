@@ -24,6 +24,8 @@ interface InspectorSidebarProps {
   categories: CategoryStat[];
   totalLoc: number;
   totalSize: number;
+  repoPath?: string;
+  isSample?: boolean;
 }
 
 export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
@@ -32,20 +34,34 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
   categories,
   totalLoc,
   totalSize,
+  repoPath = '',
+  isSample = false,
 }) => {
   const [copied, setCopied] = useState(false);
 
+  // Resolves the full absolute filesystem path for the selected node
+  const getResolvedPath = (): string => {
+    if (!selectedNode) return repoPath || '';
+    if (!selectedNode.path) return repoPath || '';
+    if (!repoPath) return selectedNode.path;
+    const cleanRepo = repoPath.replace(/\/+$/, '');
+    const cleanNode = selectedNode.path.replace(/^\/+/, '');
+    return `${cleanRepo}/${cleanNode}`;
+  };
+
   const handleCopyPath = () => {
-    if (selectedNode) {
-      navigator.clipboard.writeText(selectedNode.path || '/');
+    const fullPath = getResolvedPath();
+    if (fullPath) {
+      navigator.clipboard.writeText(fullPath);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     }
   };
 
   const handleReveal = () => {
-    if (selectedNode?.path) {
-      revealInFileManager(selectedNode.path);
+    const fullPath = getResolvedPath();
+    if (fullPath) {
+      revealInFileManager(fullPath);
     }
   };
 
@@ -137,9 +153,19 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
 
           <button
             onClick={handleReveal}
-            className="flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-md bg-[#25252b] hover:bg-[#32323a] text-[#e4e4e7] border border-[#393943] transition-colors"
+            disabled={isSample}
+            className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-md border transition-colors ${
+              isSample
+                ? 'bg-[#1b1b1f] text-[#636366] border-[#2c2c32] cursor-not-allowed opacity-50'
+                : 'bg-[#25252b] hover:bg-[#32323a] text-[#e4e4e7] border-[#393943]'
+            }`}
+            title={
+              isSample
+                ? 'Reveal is disabled for the demo sample project. Open a real repository to reveal files.'
+                : 'Reveal in Finder / File Manager'
+            }
           >
-            <ExternalLink className="w-3.5 h-3.5 text-[#8e8e93]" />
+            <ExternalLink className={`w-3.5 h-3.5 ${isSample ? 'text-[#52525b]' : 'text-[#8e8e93]'}`} />
             <span className="text-xs">Reveal</span>
           </button>
         </div>

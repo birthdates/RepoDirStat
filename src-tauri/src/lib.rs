@@ -22,27 +22,45 @@ fn get_sample_data() -> ScanResult {
 
 #[tauri::command]
 fn reveal_in_file_manager(path: String) -> Result<(), String> {
+    let p = std::path::Path::new(&path);
+    if !p.exists() {
+        return Err(format!("File or directory does not exist on disk: {}", path));
+    }
+
     #[cfg(target_os = "macos")]
     {
-        Command::new("open")
+        let status = Command::new("open")
             .arg("-R")
             .arg(&path)
-            .spawn()
-            .map_err(|e| e.to_string())?;
+            .status()
+            .map_err(|e| format!("Failed to execute 'open -R': {}", e))?;
+
+        if !status.success() {
+            Command::new("open")
+                .arg(&path)
+                .spawn()
+                .map_err(|e| format!("Failed to open path: {}", e))?;
+        }
     }
     #[cfg(target_os = "windows")]
     {
+        let clean_path = path.replace('/', "\\");
         Command::new("explorer")
-            .arg(format!("/select,{}", path))
+            .arg(format!("/select,\"{}\"", clean_path))
             .spawn()
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| format!("Failed to launch explorer: {}", e))?;
     }
     #[cfg(target_os = "linux")]
     {
+        let target = if p.is_file() {
+            p.parent().unwrap_or(p)
+        } else {
+            p
+        };
         Command::new("xdg-open")
-            .arg(&path)
+            .arg(target)
             .spawn()
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| format!("Failed to launch xdg-open: {}", e))?;
     }
     Ok(())
 }

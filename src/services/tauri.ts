@@ -61,6 +61,7 @@ export async function revealInFileManager(path: string): Promise<void> {
       await invoke('reveal_in_file_manager', { path });
     } catch (err) {
       console.error('reveal_in_file_manager error:', err);
+      alert(`Could not reveal file: ${String(err)}`);
     }
   } else {
     alert(`File Manager Reveal: ${path}`);
