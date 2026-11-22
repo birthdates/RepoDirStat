@@ -1,12 +1,14 @@
 import React from 'react';
-import { RefreshCw, FolderOpen, Search, ArrowUpDown, Code2, HardDrive } from 'lucide-react';
-import { MetricMode, SortField } from '../types';
+import { RefreshCw, FolderOpen, Search, ArrowUpDown, Code2, HardDrive, Palette } from 'lucide-react';
+import { MetricMode, SortField, ColorMode } from '../types';
 
 interface HeaderProps {
   repoName: string;
   repoPath: string;
   metricMode: MetricMode;
   onMetricModeChange: (mode: MetricMode) => void;
+  colorMode: ColorMode;
+  onColorModeChange: (mode: ColorMode) => void;
   sortField: SortField;
   onSortFieldChange: (field: SortField) => void;
   searchQuery: string;
@@ -22,6 +24,8 @@ export const Header: React.FC<HeaderProps> = ({
   repoPath,
   metricMode,
   onMetricModeChange,
+  colorMode,
+  onColorModeChange,
   sortField,
   onSortFieldChange,
   searchQuery,
@@ -109,8 +113,23 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
       </div>
 
-      {/* Right: Search & Tree Sort Selector */}
-      <div className="flex items-center space-x-2.5">
+      {/* Right: Search, Color Mode & Tree Sort Selector */}
+      <div className="flex items-center space-x-2">
+        {/* Color Overlay Mode Switcher */}
+        <div className="flex items-center space-x-1.5 bg-[#25252a] px-2 py-1 rounded-md border border-[#38383f] text-xs text-[#a1a1aa]">
+          <Palette className="w-3 h-3 text-[#71717a]" />
+          <span className="text-[11px] text-[#71717a]">Color:</span>
+          <select
+            value={colorMode}
+            onChange={(e) => onColorModeChange(e.target.value as ColorMode)}
+            className="bg-transparent text-white font-medium focus:outline-none cursor-pointer"
+          >
+            <option value="language" className="bg-[#1c1c1e] text-white">Language</option>
+            <option value="churn" className="bg-[#1c1c1e] text-white">Git Churn (Hotspots)</option>
+            <option value="age" className="bg-[#1c1c1e] text-white">Code Age (Freshness)</option>
+          </select>
+        </div>
+
         {/* Tree Sort selector */}
         <div className="flex items-center space-x-1.5 bg-[#25252a] px-2 py-1 rounded-md border border-[#38383f] text-xs text-[#a1a1aa]">
           <ArrowUpDown className="w-3 h-3 text-[#71717a]" />

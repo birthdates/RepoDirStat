@@ -1,4 +1,5 @@
 export type MetricMode = 'loc' | 'size';
+export type ColorMode = 'language' | 'churn' | 'age';
 
 export type SortField = 'loc' | 'size' | 'name';
 export type SortOrder = 'asc' | 'desc';
@@ -16,6 +17,8 @@ export interface FileNode {
   children: FileNode[];
   files_count: number;
   dirs_count: number;
+  commit_count?: number;
+  last_modified_ts?: number | null;
 }
 
 export interface LanguageStat {

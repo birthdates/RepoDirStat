@@ -3,7 +3,7 @@ import { Header } from './components/Header';
 import { TreeSidebar } from './components/TreeSidebar';
 import { TreemapView } from './components/TreemapView';
 import { InspectorSidebar } from './components/InspectorSidebar';
-import { FileNode, MetricMode, ScanResult, SortField } from './types';
+import { FileNode, MetricMode, ScanResult, SortField, ColorMode } from './types';
 import { SAMPLE_SCAN_RESULT } from './utils/mockData';
 import {
   scanRepository,
@@ -18,6 +18,7 @@ export const App: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<FileNode | null>(SAMPLE_SCAN_RESULT.root);
   const [isSample, setIsSample] = useState<boolean>(true);
   const [metricMode, setMetricMode] = useState<MetricMode>('loc');
+  const [colorMode, setColorMode] = useState<ColorMode>('language');
   const [sortField, setSortField] = useState<SortField>('loc');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [hideNonCode, setHideNonCode] = useState<boolean>(false);
@@ -121,6 +122,8 @@ export const App: React.FC = () => {
         repoPath={scanResult.repo_path}
         metricMode={metricMode}
         onMetricModeChange={setMetricMode}
+        colorMode={colorMode}
+        onColorModeChange={setColorMode}
         sortField={sortField}
         onSortFieldChange={setSortField}
         searchQuery={searchQuery}
@@ -154,6 +157,7 @@ export const App: React.FC = () => {
           onSelectNode={setSelectedNode}
           metricMode={metricMode}
           totalLoc={scanResult.total_loc}
+          colorMode={colorMode}
         />
 
         {/* Right Pane: Inspector & Breakdown Panel */}

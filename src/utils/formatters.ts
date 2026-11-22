@@ -17,6 +17,50 @@ export function formatPercent(value: number, decimals = 1): string {
   return `${value.toFixed(decimals)}%`;
 }
 
+export function formatRelativeTime(timestamp?: number | null): string {
+  if (!timestamp || timestamp <= 0) return 'Untracked';
+  
+  // Standardize timestamp in seconds vs milliseconds
+  const tsMs = timestamp < 1e11 ? timestamp * 1000 : timestamp;
+  const now = Date.now();
+  const diffSec = Math.max(0, Math.floor((now - tsMs) / 1000));
+  
+  const day = 86400;
+  if (diffSec < 3600) return 'Just now';
+  if (diffSec < day) return `${Math.floor(diffSec / 3600)}h ago`;
+  const days = Math.floor(diffSec / day);
+  if (days === 1) return 'Yesterday';
+  if (days < 30) return `${days}d ago`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return `${months}mo ago`;
+  const years = (days / 365).toFixed(1);
+  return `${years}y ago`;
+}
+
+// Git Churn Color Scale: Navy -> Amber -> Orange -> Crimson Hotspot
+export function getChurnColor(commits: number, maxCommits = 50): string {
+  if (commits <= 0) return '#1b2a4a'; // Quiet
+  const ratio = Math.min(1, commits / Math.max(5, maxCommits));
+  if (ratio < 0.15) return '#23416d';
+  if (ratio < 0.35) return '#3b5c92';
+  if (ratio < 0.55) return '#d29922'; // Warm
+  if (ratio < 0.8) return '#f0883e';  // High churn
+  return '#da3633';                   // Crimson Hotspot
+}
+
+// Code Age Color Scale: Fresh Emerald (<30d) -> Blue (<6mo) -> Amber (<1y) -> Cool Gray (>1y)
+export function getAgeColor(timestamp?: number | null): string {
+  if (!timestamp || timestamp <= 0) return '#30363d';
+  const tsMs = timestamp < 1e11 ? timestamp * 1000 : timestamp;
+  const diffDays = Math.max(0, (Date.now() - tsMs) / (1000 * 86400));
+
+  if (diffDays <= 30) return '#2ea043';  // Fresh (< 30 days)
+  if (diffDays <= 90) return '#238636';  // Active (< 3 months)
+  if (diffDays <= 180) return '#388bfd'; // Warm (< 6 months)
+  if (diffDays <= 365) return '#d29922'; // Aging (< 1 year)
+  return '#484f58';                      // Legacy (> 1 year)
+}
+
 // GitHub Official Language Colors for display
 export const LANGUAGE_COLORS: Record<string, string> = {
   // Systems & Native

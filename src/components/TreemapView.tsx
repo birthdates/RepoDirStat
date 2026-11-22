@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { FileNode, MetricMode, TreemapRect } from '../types';
+import { FileNode, MetricMode, TreemapRect, ColorMode } from '../types';
 import { computeTreemap } from '../utils/treemap';
-import { formatBytes, formatNumber } from '../utils/formatters';
-import { ChevronRight, Home, ZoomIn, Maximize2 } from 'lucide-react';
+import { formatBytes, formatNumber, formatRelativeTime, getChurnColor, getAgeColor } from '../utils/formatters';
+import { ChevronRight, Home, ZoomIn, Maximize2, Flame, Clock } from 'lucide-react';
 
 interface TreemapViewProps {
   root: FileNode;
@@ -10,6 +10,7 @@ interface TreemapViewProps {
   onSelectNode: (node: FileNode) => void;
   metricMode: MetricMode;
   totalLoc: number;
+  colorMode?: ColorMode;
 }
 
 export const TreemapView: React.FC<TreemapViewProps> = ({
@@ -18,6 +19,7 @@ export const TreemapView: React.FC<TreemapViewProps> = ({
   onSelectNode,
   metricMode,
   totalLoc,
+  colorMode = 'language',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ width: 600, height: 400 });
@@ -87,6 +89,22 @@ export const TreemapView: React.FC<TreemapViewProps> = ({
       3
     );
   }, [zoomNode, dimensions, metricMode]);
+
+  // Max commits in visible tiles to scale the churn heatmap dynamically
+  const maxTileCommits = useMemo(() => {
+    return rects.reduce((max, r) => Math.max(max, r.node.commit_count || 0), 10);
+  }, [rects]);
+
+  // Resolves block color based on active colorMode
+  const getNodeColor = (node: FileNode): string => {
+    if (colorMode === 'churn') {
+      return getChurnColor(node.commit_count || 0, maxTileCommits);
+    }
+    if (colorMode === 'age') {
+      return getAgeColor(node.last_modified_ts);
+    }
+    return node.color || '#444c56';
+  };
 
   // Breadcrumb path from root to zoomNode
   const breadcrumbs = useMemo(() => {
@@ -174,8 +192,16 @@ export const TreemapView: React.FC<TreemapViewProps> = ({
             const showLabel = r.width > 48 && r.height > 24;
             const showSub = r.width > 70 && r.height > 42;
 
-            // Block color: use node color or default
-            const blockColor = r.node.color || '#444c56';
+            // Block color: use dynamic node color based on colorMode
+            const blockColor = getNodeColor(r.node);
+
+            // Subtag text for larger tiles based on colorMode
+            const subtag =
+              colorMode === 'churn'
+                ? `${r.node.commit_count || 0} commits`
+                : colorMode === 'age'
+                ? formatRelativeTime(r.node.last_modified_ts)
+                : r.node.language;
 
             return (
               <div
@@ -222,9 +248,9 @@ export const TreemapView: React.FC<TreemapViewProps> = ({
                 )}
 
                 {/* Subtag for large tiles */}
-                {r.width > 90 && r.height > 60 && r.node.language && (
-                  <div className="text-[8px] font-mono uppercase tracking-wider text-white/70 bg-black/40 px-1 py-0.5 rounded self-start mt-auto pointer-events-none">
-                    {r.node.language}
+                {r.width > 85 && r.height > 55 && subtag && (
+                  <div className="text-[8px] font-mono uppercase tracking-wider text-white/80 bg-black/50 px-1 py-0.5 rounded self-start mt-auto pointer-events-none">
+                    {subtag}
                   </div>
                 )}
               </div>
@@ -247,14 +273,14 @@ export const TreemapView: React.FC<TreemapViewProps> = ({
             <div className="font-semibold text-white truncate text-[11px] font-mono flex items-center space-x-1.5">
               <span
                 className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
-                style={{ backgroundColor: hoveredRect.node.color }}
+                style={{ backgroundColor: getNodeColor(hoveredRect.node) }}
               />
               <span>{hoveredRect.node.name}</span>
             </div>
             <div className="text-[10px] text-[#9ca3af] truncate mt-0.5">
               {hoveredRect.node.path || '/'}
             </div>
-            <div className="flex items-center space-x-3 mt-1.5 pt-1.5 border-t border-[#2e2e38] text-[11px] font-mono">
+            <div className="grid grid-cols-2 gap-2 mt-1.5 pt-1.5 border-t border-[#2e2e38] text-[11px] font-mono">
               <div>
                 <span className="text-[#8e8e93]">LOC: </span>
                 <span className="text-[#0a84ff] font-semibold">
@@ -270,10 +296,53 @@ export const TreemapView: React.FC<TreemapViewProps> = ({
                   {formatBytes(hoveredRect.node.size)}
                 </span>
               </div>
+              {colorMode === 'churn' && (
+                <div className="col-span-2 text-[#f0883e]">
+                  <span className="text-[#8e8e93]">Git Churn: </span>
+                  <span className="font-semibold">{hoveredRect.node.commit_count || 0} commits</span>
+                </div>
+              )}
+              {colorMode === 'age' && (
+                <div className="col-span-2 text-[#388bfd]">
+                  <span className="text-[#8e8e93]">Last Touched: </span>
+                  <span className="font-semibold">{formatRelativeTime(hoveredRect.node.last_modified_ts)}</span>
+                </div>
+              )}
             </div>
           </div>
         )}
       </div>
+
+      {/* Slim Heatmap Legend Bar when in Git Churn or Age mode */}
+      {colorMode !== 'language' && (
+        <div className="h-6 bg-[#161619] border-t border-[#2d2d31] flex items-center justify-between px-3 text-[10px] text-[#8e8e93] font-mono select-none z-10 shrink-0">
+          {colorMode === 'churn' ? (
+            <>
+              <div className="flex items-center space-x-1.5">
+                <Flame className="w-3 h-3 text-[#f0883e]" />
+                <span className="text-white font-medium">Git Churn:</span>
+                <span>Low (Quiet)</span>
+              </div>
+              <div className="w-36 h-2 rounded-full mx-2" style={{ background: 'linear-gradient(to right, #1b2a4a, #23416d, #d29922, #f0883e, #da3633)' }} />
+              <div className="flex items-center space-x-1.5">
+                <span>Hotspot (High Churn)</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center space-x-1.5">
+                <Clock className="w-3 h-3 text-[#2ea043]" />
+                <span className="text-white font-medium">Code Freshness:</span>
+                <span>Fresh (&lt;30d)</span>
+              </div>
+              <div className="w-36 h-2 rounded-full mx-2" style={{ background: 'linear-gradient(to right, #2ea043, #388bfd, #d29922, #484f58)' }} />
+              <div className="flex items-center space-x-1.5">
+                <span>Legacy (&gt;1y)</span>
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ChevronRight,
   ChevronDown,
@@ -42,6 +42,33 @@ export const TreeSidebar: React.FC<TreeSidebarProps> = ({
   const [expandedPaths, setExpandedPaths] = useState<Set<string>>(
     new Set(['', 'src', 'arch', 'drivers', 'tools'])
   );
+  const selectedRowRef = useRef<HTMLDivElement>(null);
+
+  // Auto-expand all ancestor folders when an item is selected from the middle treemap
+  useEffect(() => {
+    if (!selectedNode || !selectedNode.path) return;
+
+    const parts = selectedNode.path.split('/');
+    const pathsToExpand: string[] = [''];
+    let current = '';
+    for (let i = 0; i < parts.length - 1; i++) {
+      current = current ? `${current}/${parts[i]}` : parts[i];
+      pathsToExpand.push(current);
+    }
+
+    setExpandedPaths((prev) => {
+      const next = new Set(prev);
+      pathsToExpand.forEach((p) => next.add(p));
+      return next;
+    });
+
+    // Smooth scroll into view
+    const timer = setTimeout(() => {
+      selectedRowRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+
+    return () => clearTimeout(timer);
+  }, [selectedNode]);
 
   const toggleExpand = (path: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -156,6 +183,7 @@ export const TreeSidebar: React.FC<TreeSidebarProps> = ({
     return (
       <div key={node.path || 'root'} className="select-none text-xs">
         <div
+          ref={isSelected ? selectedRowRef : undefined}
           onClick={() => {
             onSelectNode(node);
             if (node.is_dir && hasChildren && !isExpanded) {

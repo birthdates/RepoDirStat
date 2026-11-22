@@ -337,3 +337,35 @@ export const SAMPLE_SCAN_RESULT: ScanResult = {
   ],
   scan_time_ms: 18,
 };
+
+// Enrich sample data with realistic Git commit counts and timestamps for demo mode
+const nowSec = Math.floor(Date.now() / 1000);
+function enrichNodeWithGit(node: import('../types').FileNode): import('../types').FileNode {
+  if (node.is_dir) {
+    const children = (node.children || []).map(enrichNodeWithGit);
+    const commit_count = children.reduce((acc, c) => acc + (c.commit_count || 0), 0);
+    const last_modified_ts = children.reduce((acc, c) => Math.max(acc, c.last_modified_ts || 0), 0) || (nowSec - 86400 * 5);
+    return {
+      ...node,
+      commit_count,
+      last_modified_ts,
+      children,
+    };
+  }
+
+  let hash = 0;
+  for (let i = 0; i < node.name.length; i++) {
+    hash = (hash * 31 + node.name.charCodeAt(i)) >>> 0;
+  }
+  const commit_count = (hash % 65) + 3;
+  const daysAgo = (hash % 380) + 1;
+  const last_modified_ts = nowSec - daysAgo * 86400;
+
+  return {
+    ...node,
+    commit_count,
+    last_modified_ts,
+  };
+}
+
+SAMPLE_SCAN_RESULT.root = enrichNodeWithGit(SAMPLE_SCAN_RESULT.root);

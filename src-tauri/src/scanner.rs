@@ -20,6 +20,8 @@ pub struct FileNode {
     pub children: Vec<FileNode>,
     pub files_count: u64,
     pub dirs_count: u64,
+    pub commit_count: u32,
+    pub last_modified_ts: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1314,6 +1316,54 @@ struct FlatItem {
     language: Option<String>,
     category: String,
     color: String,
+    commit_count: u32,
+    last_modified_ts: Option<u64>,
+}
+
+struct GitFileMeta {
+    commit_count: u32,
+    last_modified_ts: Option<u64>,
+}
+
+fn fetch_git_metadata(repo_path: &Path) -> HashMap<String, GitFileMeta> {
+    let mut map: HashMap<String, GitFileMeta> = HashMap::new();
+    let git_dir = repo_path.join(".git");
+    if !git_dir.exists() {
+        return map;
+    }
+
+    let output = std::process::Command::new("git")
+        .arg("-C")
+        .arg(repo_path)
+        .args(["log", "-n", "1000", "--format=COMMIT:%ct", "--name-only"])
+        .output();
+
+    if let Ok(out) = output {
+        if out.status.success() {
+            if let Ok(text) = String::from_utf8(out.stdout) {
+                let mut current_ts: Option<u64> = None;
+                for line in text.lines() {
+                    let trimmed = line.trim();
+                    if trimmed.is_empty() {
+                        continue;
+                    }
+                    if let Some(ts_str) = trimmed.strip_prefix("COMMIT:") {
+                        current_ts = ts_str.parse::<u64>().ok();
+                    } else {
+                        let entry = map.entry(trimmed.to_string()).or_insert(GitFileMeta {
+                            commit_count: 0,
+                            last_modified_ts: None,
+                        });
+                        entry.commit_count += 1;
+                        if entry.last_modified_ts.is_none() {
+                            entry.last_modified_ts = current_ts;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    map
 }
 
 pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Result<ScanResult, String> {
@@ -1340,6 +1390,9 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
         .and_then(|n| n.to_str())
         .unwrap_or("repository")
         .to_string();
+
+    // Collect Git history churn & timestamps in single fast command
+    let git_meta = fetch_git_metadata(&root_path);
 
     let mut builder = WalkBuilder::new(&root_path);
     builder
@@ -1380,6 +1433,16 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
         let is_dir = metadata.is_dir();
         let filename = path.file_name().and_then(|f| f.to_str()).unwrap_or("");
 
+        // Retrieve git churn & timestamp or fallback to filesystem mtime
+        let (file_commits, file_ts) = if let Some(gm) = git_meta.get(&rel_path) {
+            (gm.commit_count, gm.last_modified_ts)
+        } else {
+            let fs_ts = metadata.modified().ok().and_then(|t| {
+                t.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_secs())
+            });
+            (0, fs_ts)
+        };
+
         if is_dir {
             items.push(FlatItem {
                 rel_path,
@@ -1390,6 +1453,8 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
                 language: None,
                 category: "Folder".to_string(),
                 color: "#444c56".to_string(),
+                commit_count: 0,
+                last_modified_ts: None,
             });
         } else {
             let size = metadata.len();
@@ -1411,6 +1476,8 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
                 language: Some(meta.name.to_string()),
                 category: meta.category.to_string(),
                 color: meta.color.to_string(),
+                commit_count: file_commits,
+                last_modified_ts: file_ts,
             });
         }
     }
@@ -1429,6 +1496,8 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
         children: Vec::new(),
         files_count: 0,
         dirs_count: 0,
+        commit_count: 0,
+        last_modified_ts: None,
     };
 
     // Fast tree assembly using a path lookup map
@@ -1453,6 +1522,8 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
             children: Vec::new(),
             files_count: if item.is_dir { 0 } else { 1 },
             dirs_count: if item.is_dir { 1 } else { 0 },
+            commit_count: item.commit_count,
+            last_modified_ts: item.last_modified_ts,
         };
         tree_map.insert(item.rel_path.clone(), node);
     }
@@ -1472,6 +1543,8 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
             children: Vec::new(),
             files_count: 0,
             dirs_count: 0,
+            commit_count: 0,
+            last_modified_ts: None,
         });
 
         if !current.is_dir {
@@ -1499,6 +1572,8 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
         let mut aggregated_size = 0u64;
         let mut aggregated_files = 0u64;
         let mut aggregated_dirs = 0u64;
+        let mut aggregated_commits = 0u32;
+        let mut max_modified_ts: Option<u64> = None;
 
         let mut built_children = Vec::new();
         for cp in child_paths {
@@ -1506,6 +1581,10 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
             aggregated_loc += child.loc;
             aggregated_size += child.size;
             aggregated_files += child.files_count;
+            aggregated_commits += child.commit_count;
+            if let Some(ts) = child.last_modified_ts {
+                max_modified_ts = Some(max_modified_ts.map_or(ts, |m| m.max(ts)));
+            }
             if child.is_dir {
                 aggregated_dirs += 1 + child.dirs_count;
             }
@@ -1519,6 +1598,8 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
         current.size = aggregated_size;
         current.files_count = aggregated_files;
         current.dirs_count = aggregated_dirs;
+        current.commit_count = aggregated_commits;
+        current.last_modified_ts = max_modified_ts;
         current.children = built_children;
         current
     }
@@ -1632,6 +1713,8 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
 
 /// Fallback / Demo sample generator matching the user's provided images (C, Assembly, Rust, Python, etc.)
 pub fn get_sample_repository() -> ScanResult {
+    let now = 1795300000u64; // baseline timestamp
+
     let mut root = FileNode {
         name: "RepoDirStat Sample".to_string(),
         path: "".to_string(),
@@ -1645,6 +1728,8 @@ pub fn get_sample_repository() -> ScanResult {
         children: Vec::new(),
         files_count: 248,
         dirs_count: 26,
+        commit_count: 237,
+        last_modified_ts: Some(now - 86400 * 2), // 2 days ago
     };
 
     // Subfolder: src (kernel / core)
@@ -1672,6 +1757,8 @@ pub fn get_sample_repository() -> ScanResult {
                 children: Vec::new(),
                 files_count: 1,
                 dirs_count: 0,
+                commit_count: 84,
+                last_modified_ts: Some(now - 86400 * 2), // 2 days ago (hotspot & fresh)
             },
             FileNode {
                 name: "driver.c".to_string(),
@@ -1686,6 +1773,8 @@ pub fn get_sample_repository() -> ScanResult {
                 children: Vec::new(),
                 files_count: 1,
                 dirs_count: 0,
+                commit_count: 52,
+                last_modified_ts: Some(now - 86400 * 18), // 18 days ago
             },
             FileNode {
                 name: "boot.s".to_string(),
@@ -1700,6 +1789,8 @@ pub fn get_sample_repository() -> ScanResult {
                 children: Vec::new(),
                 files_count: 1,
                 dirs_count: 0,
+                commit_count: 6,
+                last_modified_ts: Some(now - 86400 * 420), // 14 months ago (legacy)
             },
             FileNode {
                 name: "memory.rs".to_string(),
@@ -1714,10 +1805,14 @@ pub fn get_sample_repository() -> ScanResult {
                 children: Vec::new(),
                 files_count: 1,
                 dirs_count: 0,
+                commit_count: 28,
+                last_modified_ts: Some(now - 86400 * 8), // 8 days ago
             },
         ],
         files_count: 4,
         dirs_count: 0,
+        commit_count: 170,
+        last_modified_ts: Some(now - 86400 * 2),
     };
 
     // Subfolder: scripts
@@ -1745,6 +1840,8 @@ pub fn get_sample_repository() -> ScanResult {
                 children: Vec::new(),
                 files_count: 1,
                 dirs_count: 0,
+                commit_count: 14,
+                last_modified_ts: Some(now - 86400 * 75), // 2.5 months ago
             },
             FileNode {
                 name: "test_runner.py".to_string(),
@@ -1759,10 +1856,14 @@ pub fn get_sample_repository() -> ScanResult {
                 children: Vec::new(),
                 files_count: 1,
                 dirs_count: 0,
+                commit_count: 42,
+                last_modified_ts: Some(now - 86400 * 12), // 12 days ago
             },
         ],
         files_count: 2,
         dirs_count: 0,
+        commit_count: 56,
+        last_modified_ts: Some(now - 86400 * 12),
     };
 
     // Subfolder: assets / docs
@@ -1790,6 +1891,8 @@ pub fn get_sample_repository() -> ScanResult {
                 children: Vec::new(),
                 files_count: 1,
                 dirs_count: 0,
+                commit_count: 9,
+                last_modified_ts: Some(now - 86400 * 140), // 4.5 months ago
             },
             FileNode {
                 name: "diagram.png".to_string(),
@@ -1804,10 +1907,14 @@ pub fn get_sample_repository() -> ScanResult {
                 children: Vec::new(),
                 files_count: 1,
                 dirs_count: 0,
+                commit_count: 2,
+                last_modified_ts: Some(now - 86400 * 500), // > 1 year ago (legacy)
             },
         ],
         files_count: 2,
         dirs_count: 0,
+        commit_count: 11,
+        last_modified_ts: Some(now - 86400 * 140),
     };
 
     root.children = vec![src_node, scripts_node, docs_node];

@@ -4,7 +4,7 @@ import {
   LanguageStat,
   CategoryStat,
 } from '../types';
-import { formatBytes, formatNumber, formatPercent } from '../utils/formatters';
+import { formatBytes, formatNumber, formatPercent, formatRelativeTime } from '../utils/formatters';
 import {
   FileCode,
   Folder,
@@ -15,6 +15,8 @@ import {
   HardDrive,
   Layers,
   PieChart,
+  Flame,
+  Clock,
 } from 'lucide-react';
 import { revealInFileManager } from '../services/tauri';
 
@@ -136,6 +138,18 @@ export const InspectorSidebar: React.FC<InspectorSidebarProps> = ({
             <span>Directories: <strong className="text-white font-mono">{formatNumber(selectedNode.dirs_count)}</strong></span>
           </div>
         )}
+
+        {/* Git Insights Row */}
+        <div className="flex items-center justify-between text-[11px] text-[#8e8e93] mt-2 px-1 pt-2 border-t border-[#26262b] font-mono">
+          <span className="flex items-center space-x-1" title="Commits touching this item in the recent git log window">
+            <Flame className="w-3 h-3 text-[#f0883e]" />
+            <span>Commits: <strong className="text-white font-mono">{formatNumber(selectedNode?.commit_count ?? 0)}</strong></span>
+          </span>
+          <span className="flex items-center space-x-1" title="Most recent commit timestamp">
+            <Clock className="w-3 h-3 text-[#388bfd]" />
+            <span>Touched: <strong className="text-white font-mono">{formatRelativeTime(selectedNode?.last_modified_ts)}</strong></span>
+          </span>
+        </div>
 
         {/* Action Buttons */}
         <div className="flex items-center space-x-2 mt-3">
