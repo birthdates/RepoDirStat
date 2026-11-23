@@ -6,13 +6,14 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::Emitter;
 
 #[tauri::command]
-async fn scan_repository(path: String, respect_gitignore: Option<bool>) -> Result<ScanResult, String> {
+async fn scan_repository(
+    path: String,
+    respect_gitignore: Option<bool>,
+) -> Result<ScanResult, String> {
     let respect = respect_gitignore.unwrap_or(true);
-    tauri::async_runtime::spawn_blocking(move || {
-        scan_git_repository(&path, respect)
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || scan_git_repository(&path, respect))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -24,7 +25,10 @@ fn get_sample_data() -> ScanResult {
 fn reveal_in_file_manager(path: String) -> Result<(), String> {
     let p = std::path::Path::new(&path);
     if !p.exists() {
-        return Err(format!("File or directory does not exist on disk: {}", path));
+        return Err(format!(
+            "File or directory does not exist on disk: {}",
+            path
+        ));
     }
 
     #[cfg(target_os = "macos")]
@@ -71,7 +75,11 @@ fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result<Men
     #[cfg(target_os = "macos")]
     {
         let app_menu = Submenu::new(app, "RepoDirStat", true)?;
-        app_menu.append(&PredefinedMenuItem::about(app, Some("About RepoDirStat"), None)?)?;
+        app_menu.append(&PredefinedMenuItem::about(
+            app,
+            Some("About RepoDirStat"),
+            None,
+        )?)?;
         app_menu.append(&PredefinedMenuItem::separator(app)?)?;
         app_menu.append(&PredefinedMenuItem::services(app, None)?)?;
         app_menu.append(&PredefinedMenuItem::separator(app)?)?;
@@ -85,8 +93,20 @@ fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result<Men
 
     // File Menu: Open Folder, Rescan, Close Window
     let file_menu = Submenu::new(app, "File", true)?;
-    let open_folder = MenuItem::with_id(app, "open_folder", "Open Folder...", true, Some("CmdOrCtrl+O"))?;
-    let rescan = MenuItem::with_id(app, "rescan", "Rescan Repository", true, Some("CmdOrCtrl+R"))?;
+    let open_folder = MenuItem::with_id(
+        app,
+        "open_folder",
+        "Open Folder...",
+        true,
+        Some("CmdOrCtrl+O"),
+    )?;
+    let rescan = MenuItem::with_id(
+        app,
+        "rescan",
+        "Rescan Repository",
+        true,
+        Some("CmdOrCtrl+R"),
+    )?;
     file_menu.append(&open_folder)?;
     file_menu.append(&rescan)?;
     file_menu.append(&PredefinedMenuItem::separator(app)?)?;
@@ -103,14 +123,32 @@ fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result<Men
     edit_menu.append(&PredefinedMenuItem::paste(app, None)?)?;
     edit_menu.append(&PredefinedMenuItem::select_all(app, None)?)?;
     edit_menu.append(&PredefinedMenuItem::separator(app)?)?;
-    let copy_path = MenuItem::with_id(app, "copy_path", "Copy Selected Path", true, Some("CmdOrCtrl+Shift+C"))?;
+    let copy_path = MenuItem::with_id(
+        app,
+        "copy_path",
+        "Copy Selected Path",
+        true,
+        Some("CmdOrCtrl+Shift+C"),
+    )?;
     edit_menu.append(&copy_path)?;
     menu.append(&edit_menu)?;
 
     // View Menu: Metric mode, Sort field, Zoom
     let view_menu = Submenu::new(app, "View", true)?;
-    let mode_loc = MenuItem::with_id(app, "mode_loc", "Lines of Code (LOC) Mode", true, Some("CmdOrCtrl+1"))?;
-    let mode_size = MenuItem::with_id(app, "mode_size", "File Size Mode", true, Some("CmdOrCtrl+2"))?;
+    let mode_loc = MenuItem::with_id(
+        app,
+        "mode_loc",
+        "Lines of Code (LOC) Mode",
+        true,
+        Some("CmdOrCtrl+1"),
+    )?;
+    let mode_size = MenuItem::with_id(
+        app,
+        "mode_size",
+        "File Size Mode",
+        true,
+        Some("CmdOrCtrl+2"),
+    )?;
     view_menu.append(&mode_loc)?;
     view_menu.append(&mode_size)?;
     view_menu.append(&PredefinedMenuItem::separator(app)?)?;
@@ -121,10 +159,22 @@ fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result<Men
     view_menu.append(&sort_size)?;
     view_menu.append(&sort_name)?;
     view_menu.append(&PredefinedMenuItem::separator(app)?)?;
-    let reset_zoom = MenuItem::with_id(app, "reset_zoom", "Reset Treemap Zoom", true, Some("CmdOrCtrl+0"))?;
+    let reset_zoom = MenuItem::with_id(
+        app,
+        "reset_zoom",
+        "Reset Treemap Zoom",
+        true,
+        Some("CmdOrCtrl+0"),
+    )?;
     view_menu.append(&reset_zoom)?;
     view_menu.append(&PredefinedMenuItem::separator(app)?)?;
-    let hide_non_code = MenuItem::with_id(app, "toggle_hide_non_code", "Toggle Hide Non-Code Files", true, Some("CmdOrCtrl+H"))?;
+    let hide_non_code = MenuItem::with_id(
+        app,
+        "toggle_hide_non_code",
+        "Toggle Hide Non-Code Files",
+        true,
+        Some("CmdOrCtrl+H"),
+    )?;
     view_menu.append(&hide_non_code)?;
     view_menu.append(&PredefinedMenuItem::separator(app)?)?;
     view_menu.append(&PredefinedMenuItem::fullscreen(app, None)?)?;
@@ -196,4 +246,3 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running repodirstat application");
 }
-

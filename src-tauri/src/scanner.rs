@@ -72,79 +72,105 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
 
     // Check exact filenames first
     match lower_name.as_str() {
-        "makefile" | "gnumakefile" | "kbuild" | "rakefile" => return LanguageMeta {
-            name: "Makefile",
-            category: "Code",
-            color: "#427819",
-            is_code: true,
-        },
-        "dockerfile" | "containerfile" => return LanguageMeta {
-            name: "Dockerfile",
-            category: "Config",
-            color: "#384d54",
-            is_code: true,
-        },
-        "cmakelists.txt" => return LanguageMeta {
-            name: "CMake",
-            category: "Code",
-            color: "#DA3434",
-            is_code: true,
-        },
-        "jenkinsfile" => return LanguageMeta {
-            name: "Groovy",
-            category: "Code",
-            color: "#4298b8",
-            is_code: true,
-        },
-        "vagrantfile" | "gemfile" => return LanguageMeta {
-            name: "Ruby",
-            category: "Code",
-            color: "#701516",
-            is_code: true,
-        },
-        "earthfile" => return LanguageMeta {
-            name: "Earthly",
-            category: "Code",
-            color: "#2ea44f",
-            is_code: true,
-        },
-        "procfile" => return LanguageMeta {
-            name: "Procfile",
-            category: "Config",
-            color: "#6b4fbb",
-            is_code: false,
-        },
-        "brewfile" => return LanguageMeta {
-            name: "Homebrew",
-            category: "Config",
-            color: "#f1ad23",
-            is_code: false,
-        },
+        "makefile" | "gnumakefile" | "kbuild" | "rakefile" => {
+            return LanguageMeta {
+                name: "Makefile",
+                category: "Code",
+                color: "#427819",
+                is_code: true,
+            }
+        }
+        "dockerfile" | "containerfile" => {
+            return LanguageMeta {
+                name: "Dockerfile",
+                category: "Config",
+                color: "#384d54",
+                is_code: true,
+            }
+        }
+        "cmakelists.txt" => {
+            return LanguageMeta {
+                name: "CMake",
+                category: "Code",
+                color: "#DA3434",
+                is_code: true,
+            }
+        }
+        "jenkinsfile" => {
+            return LanguageMeta {
+                name: "Groovy",
+                category: "Code",
+                color: "#4298b8",
+                is_code: true,
+            }
+        }
+        "vagrantfile" | "gemfile" => {
+            return LanguageMeta {
+                name: "Ruby",
+                category: "Code",
+                color: "#701516",
+                is_code: true,
+            }
+        }
+        "earthfile" => {
+            return LanguageMeta {
+                name: "Earthly",
+                category: "Code",
+                color: "#2ea44f",
+                is_code: true,
+            }
+        }
+        "procfile" => {
+            return LanguageMeta {
+                name: "Procfile",
+                category: "Config",
+                color: "#6b4fbb",
+                is_code: false,
+            }
+        }
+        "brewfile" => {
+            return LanguageMeta {
+                name: "Homebrew",
+                category: "Config",
+                color: "#f1ad23",
+                is_code: false,
+            }
+        }
         "cargo.lock" | "package-lock.json" | "yarn.lock" | "pnpm-lock.yaml" | "gemfile.lock"
-        | "composer.lock" | "bun.lockb" | "flake.lock" | "pipfile.lock" | "mix.lock" | "rebar.lock" => return LanguageMeta {
-            name: "Lockfile",
-            category: "Other",
-            color: "#6e7681",
-            is_code: false,
-        },
-        ".gitignore" | ".gitattributes" | ".gitmodules" | ".gitkeep" | ".gitconfig" => return LanguageMeta {
-            name: "Git",
-            category: "Other",
-            color: "#f05032",
-            is_code: false,
-        },
-        ".editorconfig" | ".prettierrc" | ".eslintrc" | ".babelrc" | ".npmrc" | ".nvmrc" => return LanguageMeta {
-            name: "Config",
-            category: "Config",
-            color: "#d1d5db",
-            is_code: false,
-        },
-        "license" | "license.md" | "license.txt" | "copying" | "codeowners" | "authors" | "contributors" => return LanguageMeta {
-            name: "Documentation",
-            category: "Docs",
-            color: "#6a737d",
-            is_code: false,
-        },
+        | "composer.lock" | "bun.lockb" | "flake.lock" | "pipfile.lock" | "mix.lock"
+        | "rebar.lock" => {
+            return LanguageMeta {
+                name: "Lockfile",
+                category: "Other",
+                color: "#6e7681",
+                is_code: false,
+            }
+        }
+        ".gitignore" | ".gitattributes" | ".gitmodules" | ".gitkeep" | ".gitconfig" => {
+            return LanguageMeta {
+                name: "Git",
+                category: "Other",
+                color: "#f05032",
+                is_code: false,
+            }
+        }
+        ".editorconfig" | ".prettierrc" | ".eslintrc" | ".babelrc" | ".npmrc" | ".nvmrc" => {
+            return LanguageMeta {
+                name: "Config",
+                category: "Config",
+                color: "#d1d5db",
+                is_code: false,
+            }
+        }
+        "license" | "license.md" | "license.txt" | "copying" | "codeowners" | "authors"
+        | "contributors" => {
+            return LanguageMeta {
+                name: "Documentation",
+                category: "Docs",
+                color: "#6a737d",
+                is_code: false,
+            }
+        }
         _ => {}
     }
 
@@ -163,12 +189,14 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
             is_code: true,
         },
         // C++
-        "cpp" | "cxx" | "cc" | "hpp" | "hxx" | "hh" | "c++" | "h++" | "inl" | "ipp" | "tpp" => LanguageMeta {
-            name: "C++",
-            category: "Code",
-            color: "#f34b7d",
-            is_code: true,
-        },
+        "cpp" | "cxx" | "cc" | "hpp" | "hxx" | "hh" | "c++" | "h++" | "inl" | "ipp" | "tpp" => {
+            LanguageMeta {
+                name: "C++",
+                category: "Code",
+                color: "#f34b7d",
+                is_code: true,
+            }
+        }
         // Rust
         "rs" => LanguageMeta {
             name: "Rust",
@@ -1206,7 +1234,8 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
         },
 
         // Images & Visual Assets
-        "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp" | "tiff" | "tif" | "ico" | "icns" | "avif" | "heic" | "svg" => LanguageMeta {
+        "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp" | "tiff" | "tif" | "ico" | "icns"
+        | "avif" | "heic" | "svg" => LanguageMeta {
             name: "Image",
             category: "Assets",
             color: "#a371f7",
@@ -1242,7 +1271,8 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
         },
 
         // Archives
-        "zip" | "tar" | "gz" | "tgz" | "bz2" | "tbz2" | "xz" | "txz" | "7z" | "rar" | "zst" | "lz4" | "iso" | "dmg" => LanguageMeta {
+        "zip" | "tar" | "gz" | "tgz" | "bz2" | "tbz2" | "xz" | "txz" | "7z" | "rar" | "zst"
+        | "lz4" | "iso" | "dmg" => LanguageMeta {
             name: "Archive",
             category: "Archives",
             color: "#57ab5a",
@@ -1250,7 +1280,8 @@ fn get_language_meta(filename: &str) -> LanguageMeta {
         },
 
         // Binaries & Bytecode
-        "exe" | "dll" | "so" | "dylib" | "bin" | "hex" | "elf" | "wasm" | "o" | "a" | "lib" | "class" | "pyc" | "pyo" | "jar" | "war" => LanguageMeta {
+        "exe" | "dll" | "so" | "dylib" | "bin" | "hex" | "elf" | "wasm" | "o" | "a" | "lib"
+        | "class" | "pyc" | "pyo" | "jar" | "war" => LanguageMeta {
             name: "Binary",
             category: "Binaries",
             color: "#768390",
@@ -1296,12 +1327,10 @@ fn count_file_loc(path: &Path) -> u64 {
     let reader = BufReader::new(file);
 
     let mut loc: u64 = 0;
-    for line_result in reader.lines() {
-        if let Ok(line) = line_result {
-            // Count line only if it contains non-whitespace characters
-            if !line.trim().is_empty() {
-                loc += 1;
-            }
+    for line in reader.lines().map_while(Result::ok) {
+        // Count line only if it contains non-whitespace characters
+        if !line.trim().is_empty() {
+            loc += 1;
         }
     }
     loc
@@ -1366,7 +1395,10 @@ fn fetch_git_metadata(repo_path: &Path) -> HashMap<String, GitFileMeta> {
     map
 }
 
-pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Result<ScanResult, String> {
+pub fn scan_git_repository(
+    repo_path_str: &str,
+    respect_gitignore: bool,
+) -> Result<ScanResult, String> {
     let start_time = Instant::now();
     let root_path = PathBuf::from(repo_path_str);
     if !root_path.exists() {
@@ -1376,10 +1408,13 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
     // Safety guard: prevent scanning root filesystem or user home root directly
     if let Ok(canonical) = root_path.canonicalize() {
         if canonical == Path::new("/") {
-            return Err("Cannot scan the root filesystem '/'. Please select a specific repository folder.".to_string());
+            return Err(
+                "Cannot scan the root filesystem '/'. Please select a specific repository folder."
+                    .to_string(),
+            );
         }
         if let Ok(home) = std::env::var("HOME") {
-            if canonical == PathBuf::from(home) {
+            if canonical == Path::new(&home) {
                 return Err("Cannot scan entire user home directory directly. Please select a specific repository folder inside.".to_string());
             }
         }
@@ -1438,7 +1473,9 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
             (gm.commit_count, gm.last_modified_ts)
         } else {
             let fs_ts = metadata.modified().ok().and_then(|t| {
-                t.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_secs())
+                t.duration_since(std::time::UNIX_EPOCH)
+                    .ok()
+                    .map(|d| d.as_secs())
             });
             (0, fs_ts)
         };
@@ -1459,7 +1496,7 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
         } else {
             let size = metadata.len();
             let meta = get_language_meta(filename);
-            
+
             // Limit LOC counting to files under 20MB for performance and sanity
             let loc = if meta.is_code && size < 20 * 1024 * 1024 {
                 count_file_loc(path)
@@ -1529,7 +1566,11 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
     }
 
     // Aggregate recursively
-    fn assemble_node(rel_path: &str, tree_map: &mut HashMap<String, FileNode>, all_paths: &[String]) -> FileNode {
+    fn assemble_node(
+        rel_path: &str,
+        tree_map: &mut HashMap<String, FileNode>,
+        all_paths: &[String],
+    ) -> FileNode {
         let mut current = tree_map.remove(rel_path).unwrap_or_else(|| FileNode {
             name: "unknown".to_string(),
             path: rel_path.to_string(),
@@ -1614,7 +1655,9 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
     for item in items.iter() {
         if !item.is_dir {
             if let Some(lang) = &item.language {
-                let entry = lang_map.entry(lang.clone()).or_insert((0, 0, 0, item.color.clone()));
+                let entry = lang_map
+                    .entry(lang.clone())
+                    .or_insert((0, 0, 0, item.color.clone()));
                 entry.0 += item.loc;
                 entry.1 += item.size;
                 entry.2 += 1;
@@ -1630,7 +1673,9 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
                 _ => "#6e7681".to_string(),
             };
 
-            let centry = cat_map.entry(item.category.clone()).or_insert((0, 0, 0, cat_color));
+            let centry = cat_map
+                .entry(item.category.clone())
+                .or_insert((0, 0, 0, cat_color));
             centry.0 += item.loc;
             centry.1 += item.size;
             centry.2 += 1;
@@ -1693,7 +1738,7 @@ pub fn scan_git_repository(repo_path_str: &str, respect_gitignore: bool) -> Resu
         })
         .collect();
 
-    categories.sort_by(|a, b| b.size.cmp(&a.size));
+    categories.sort_by_key(|a| std::cmp::Reverse(a.size));
 
     let scan_time_ms = start_time.elapsed().as_millis() as u64;
 
